@@ -515,11 +515,30 @@ body.edita #salvo,body.edita #tpls,body.edita #edtpl,body.edita #edex,body.edita
 .dinner:has(.ss) .hrow{grid-template-columns:minmax(0,1fr) auto minmax(54px,max-content) minmax(calc(var(--mi)*3.65),max-content)}
 .card header{grid-template-columns:minmax(0,1fr) auto minmax(56px,max-content) minmax(50px,max-content)}
 @media (max-width:340px){.card header{grid-template-columns:minmax(0,1fr) auto minmax(51px,max-content) minmax(44px,max-content)}}
+/* início do treino */
+body.inicio #v-treino>:not(#inicio):not(.vh){display:none!important}
+body.inicio .comandos{display:none}body.inicio[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--base) + 14px)}
+#inicio[hidden]{display:none}#inicio{padding:0 var(--m) 24px}
+#inicio h1{font-family:var(--ff);font-weight:700;font-size:40px;line-height:1.05;letter-spacing:0;margin:0;padding-top:24px}
+#i-prox{margin-top:4px}#i-prox:empty{display:none}
+.il{font-family:var(--ff);font-weight:700;font-size:22px;line-height:1.1;margin:22px 0 9px}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.io{min-height:48px;padding:8px 14px;border-radius:var(--canto);background:var(--toque);color:var(--tinta);font-size:17px;font-weight:500;line-height:1.2;text-align:left;overflow-wrap:anywhere;transition:background-color .14s,color .14s}
+.io[aria-pressed=true]{background:var(--limao);color:var(--preto);font-weight:600}
+#i-nova{grid-column:1/-1}#i-vai{width:100%;min-height:56px;margin-top:26px;font-size:22px;color:var(--segunda)}#i-vai.p{color:var(--papel)}
 </style>
 </head>
 <body data-tab="treino">
 <main>
 <section id="v-treino">
+  <div id="inicio" hidden>
+    <h1>Novo treino</h1>
+    <p class="note" id="i-prox"></p>
+    <h2 class="il" id="il-t">Treino</h2><div class="ig" id="i-t" role="group" aria-labelledby="il-t"></div>
+    <h2 class="il" id="il-f">Fase</h2><div class="ig" id="i-f" role="group" aria-labelledby="il-f"></div>
+    <div id="i-ub"><h2 class="il" id="il-u">Unidade</h2><div class="ig" id="i-u" role="group" aria-labelledby="il-u"></div></div>
+    <button type="button" class="btn" id="i-vai">Começar</button>
+  </div>
   <div class="alto" id="alto">
     <div class="edf" id="edf" hidden><span id="edq"></span><button type="button" id="edx">Cancelar</button></div>
     <div class="topo">
@@ -980,7 +999,7 @@ $("#cklist").addEventListener("change",ckSync);
 $("#confirm").addEventListener("click",e=>{if(e.target.id==="confirm")e.target.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#done").hidden=true;$("#confirm").hidden=true;$("#calpop").hidden=true}});
 $("#no").addEventListener("click",()=>{$("#confirm").hidden=true});
-$("#yes").addEventListener("click",()=>{const skip=new Set([...document.querySelectorAll("#cklist input")].filter(i=>!i.checked).map(i=>i.value));finHr=ED?ED.hr:hhmm();savePending(skip);finHr="";if(S.draft)delete S.draft[dk()];viraPadrao(S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)));if(!ED||ED.fMud)S.log.forEach(e=>{if(e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)&&e.fase!==S.fase){e.fase=S.fase;try{pushEntry(e)}catch(_){}}});const t=S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl).length;$("#confirm").hidden=true;if(ED){edSalva();if(typeof sendSheet==="function")sendSheet(true);return}if(!t){if(S.fin&&!S.log.some(e=>e.date===U.date))delete S.fin[U.date];save();renderList();toast("Nenhum exercício registrado");return}S.fin=S.fin||{};S.fin[U.date]={tpl:U.tpl,n:t};const dn=U.tpl,nx=nextTpl(dn);S.tpl=nx;U.tpl=nx;U.list=ordered(nx,TPL[nx]);renderTpls();save();renderList();window.scrollTo(0,0);$("#dmsg").textContent=dn+" registrado em "+dbr(U.date)+".";$("#done").hidden=false;$("#dok").focus();sendSheet(true)});
+$("#yes").addEventListener("click",()=>{const skip=new Set([...document.querySelectorAll("#cklist input")].filter(i=>!i.checked).map(i=>i.value));finHr=ED?ED.hr:hhmm();savePending(skip);finHr="";if(S.draft)delete S.draft[dk()];viraPadrao(S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)));if(!ED||ED.fMud)S.log.forEach(e=>{if(e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)&&e.fase!==S.fase){e.fase=S.fase;try{pushEntry(e)}catch(_){}}});const t=S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl).length;$("#confirm").hidden=true;if(!ED)setTimeout(iniLimpa,0);if(ED){edSalva();if(typeof sendSheet==="function")sendSheet(true);return}if(!t){if(S.fin&&!S.log.some(e=>e.date===U.date))delete S.fin[U.date];save();renderList();toast("Nenhum exercício registrado");return}S.fin=S.fin||{};S.fin[U.date]={tpl:U.tpl,n:t};const dn=U.tpl,nx=nextTpl(dn);S.tpl=nx;U.tpl=nx;U.list=ordered(nx,TPL[nx]);renderTpls();save();renderList();window.scrollTo(0,0);$("#dmsg").textContent=dn+" registrado em "+dbr(U.date)+".";$("#done").hidden=false;$("#dok").focus();sendSheet(true)});
 function nextTpl(t){const all=tplNames(),pool=all.filter(n=>n.toLowerCase()!=="livre"),L=pool.length?pool:all,i=L.indexOf(t);return L[(i+1)%L.length]}
 
 /* ===== concluído: tátil + volume (só apresentação; roda depois do registro) ===== */
@@ -1001,6 +1020,22 @@ function volStat(){
   box.setAttribute("aria-label",lab);
     out.textContent=fmt(v)}
 $("#dok").addEventListener("click",()=>{$("#done").hidden=true});
+/* ===== Início do treino: treino, fase e unidade são escolhidos antes de abrir. Vale até finalizar ou por 6 horas ===== */
+const INI=KEY+"_inicio";var iSel=null;
+var iniOk=function(){try{const t=+localStorage.getItem(INI);return !!t&&Date.now()-t<216e5}catch(_){return true}};
+const iniMarca=()=>{try{localStorage.setItem(INI,Date.now())}catch(_){}iniVer()},iniLimpa=()=>{try{localStorage.removeItem(INI)}catch(_){}iniVer()};
+function iniVer(){const on=!ED&&!iniOk(),era=document.body.classList.contains("inicio");document.body.classList.toggle("inicio",on);$("#inicio").hidden=!on;if(!on){iSel=null;return}if(!era||!iSel){iSel={t:null,f:null,u:null};window.scrollTo(0,0)}iniPinta()}
+function iniPinta(){if(!iSel)return;const n=tplNames(),us=S.units||[];if(!n.includes(iSel.t))iSel.t=null;if(!us.includes(iSel.u))iSel.u=null;if(n.length===1)iSel.t=n[0];if(us.length===1)iSel.u=us[0];
+  const bt=(k,v,x="")=>`<button type="button" class="io" data-k="${k}" data-v="${esc(v)}"${x} aria-pressed="${iSel[k]===v}">${esc(v)}</button>`;
+  $("#i-t").innerHTML=n.map(v=>bt("t",v)).join("");$("#i-f").innerHTML=[...$("#fase").options].map(o=>bt("f",o.text,` data-f="${esc(o.text)}"`)).join("");
+  $("#i-u").innerHTML=us.map(v=>bt("u",v)).join("")+(us.length?"":'<button type="button" class="io" id="i-nova">Adicionar unidade</button>');
+  $("#i-prox").textContent=S.log.length&&n.includes(S.tpl)&&n.length>1?"Pela sequência, o próximo é "+S.tpl+".":"";$("#i-vai").classList.toggle("p",!iniFalta())}
+const iniFalta=()=>!iSel.t?"o treino":!iSel.f?"a fase":(S.units||[]).length&&!iSel.u?"a unidade":"";
+$("#inicio").addEventListener("click",e=>{const b=e.target.closest(".io");if(!b)return;if(b.id==="i-nova"){openSheet("gymsheet",b);return}iSel[b.dataset.k]=b.dataset.v;document.querySelectorAll('#inicio .io[data-k="'+b.dataset.k+'"]').forEach(x=>x.setAttribute("aria-pressed",x===b));$("#i-vai").classList.toggle("p",!iniFalta())});
+$("#i-vai").addEventListener("click",()=>{const x=iniFalta();if(x){toast("Escolha "+x);return}const {t,f,u}=iSel;viraDia();
+  const q=$("#fase");if(q.value!==f){q.value=f;q.dispatchEvent(new Event("change",{bubbles:true}))}if(u&&u!==U.unit){U.unit=S.unit=u;save();renderGym()}
+  U.tpl=t;U.list=ordered(t,TPL[t]);renderTpls();renderList();iniMarca();window.scrollTo(0,0);entra([$("#palco"),$("#list")],0)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)iniVer()});
 $("#done").addEventListener("click",e=>{if(e.target.id==="done")e.target.hidden=true});
 /* ===== Editar exercícios e treinos ===== */
 /* ===== Exportar planilha (.csv) ===== */
@@ -1028,7 +1063,7 @@ $("#askyes").addEventListener("click",e=>{if(e.currentTarget.classList.contains(
 let shOpen=null,shFrom=null;const shDirty={exsheet:false,tplsheet:false,gymsheet:false};
 function renderKeep(){renderList()}
 function openSheet(id,from){if(shOpen)return;const el=$("#"+id);shOpen=el;shFrom=from||null;if(id==="exsheet")renderEd();else if(id==="gymsheet"){gyEd=false;$("#gymnew").hidden=true;renderGymSheet()}else if(id==="fasesheet")$("#fa-list").innerHTML=[...$("#fase").options].map(o=>`<button type="button" class="op" data-f="${o.text}" aria-pressed="${o.text===$("#fase").value}">${o.text}</button>`).join("");else renderTplSheet();el.querySelector(".box").scrollTop=0;document.body.style.overflow="hidden";el.classList.add("on");setTimeout(()=>{const b=el.querySelector(".shr .btn");if(b&&shOpen===el)b.focus({preventScroll:true})},60)}
-function closeSheet(){if(!shOpen)return;const el=shOpen;shOpen=null;el.classList.remove("on");document.body.style.overflow=$("#ficha").classList.contains("on")?"hidden":"";let back=shFrom;if(el.id==="exsheet"&&shDirty.exsheet){shDirty.exsheet=false;renderKeep()}if(el.id==="exsheet"&&!$("#picker").hidden)renderPick();if(el.id==="gymsheet"){if(shDirty.gymsheet){shDirty.gymsheet=false;renderGym();renderList()}back=$("#edgym")}if(el.id==="tplsheet"){if(shDirty.tplsheet){shDirty.tplsheet=false;renderTpls();renderList()}back=$("#edtpl")}shFrom=null;if(back&&back.isConnected)try{back.focus({preventScroll:true})}catch(_){}}
+function closeSheet(){if(!shOpen)return;const el=shOpen;shOpen=null;el.classList.remove("on");document.body.style.overflow=$("#ficha").classList.contains("on")?"hidden":"";let back=shFrom;if(el.id==="exsheet"&&shDirty.exsheet){shDirty.exsheet=false;renderKeep()}if(el.id==="exsheet"&&!$("#picker").hidden)renderPick();if(el.id==="gymsheet"){if(shDirty.gymsheet){shDirty.gymsheet=false;renderGym();renderList()}if(iSel){if(U.unit)iSel.u=U.unit;iniPinta()}back=iSel?$("#i-vai"):$("#edgym")}if(el.id==="tplsheet"){if(shDirty.tplsheet){shDirty.tplsheet=false;renderTpls();renderList()}back=$("#edtpl")}shFrom=null;if(back&&back.isConnected)try{back.focus({preventScroll:true})}catch(_){}}
 document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeSheet()}));
 $("#exdone").addEventListener("click",closeSheet);$("#tpdone").addEventListener("click",closeSheet);
 $("#edex").addEventListener("click",e=>openSheet("exsheet",e.currentTarget));
@@ -1043,7 +1078,7 @@ function edAbre(d,t,nome){if(ED)edSai();const es=S.log.filter(e=>e.date===d&&(e.
   U.date=d;$("#date").value=dbr(d);U.tpl=t;U.list=l;save();edPinta();renderGym();renderTpls();renderList();
   document.querySelector("nav [data-tab=treino]").click();window.scrollTo(0,0)}
 function edSai(){if(!ED)return;const v=ED.volta;ED=null;edVolta();syncTpl();$("#fase").value=S.fase;U.unit=S.unit||"";U.date=today();diaVisto=today();$("#date").value=dbr(U.date);U.tpl=TPL[v]?v:tplNames()[0];U.list=ordered(U.tpl,TPL[U.tpl]);save();edPinta();renderGym();renderTpls();renderList()}
-function edPinta(){document.body.classList.toggle("edita",!!ED);$("#edf").hidden=!ED;if(ED)$("#edq").textContent="Editando "+ED.nome+", "+dbr(ED.d);$("#finish").textContent=ED?"Salvar":"Finalizar";$("#finish").setAttribute("aria-label",ED?"Salvar alterações":"Finalizar treino");$("#yes").textContent=ED?"Salvar alterações":"Sim, finalizar";$("#cnota").textContent=ED?"Desmarque o que você não fez nesse dia.":"Desmarque o que você não fez hoje."}
+function edPinta(){iniVer();document.body.classList.toggle("edita",!!ED);$("#edf").hidden=!ED;if(ED)$("#edq").textContent="Editando "+ED.nome+", "+dbr(ED.d);$("#finish").textContent=ED?"Salvar":"Finalizar";$("#finish").setAttribute("aria-label",ED?"Salvar alterações":"Finalizar treino");$("#yes").textContent=ED?"Salvar alterações":"Sim, finalizar";$("#cnota").textContent=ED?"Desmarque o que você não fez nesse dia.":"Desmarque o que você não fez hoje."}
 function edSalva(){const {d,t,nome}=ED;S.log.filter(e=>e.date===d&&(e.tpl||"")===t&&!U.list.includes(e.ex)).forEach(dropEntry);S.log=S.log.filter(e=>!(e.date===d&&(e.tpl||"")===t&&!U.list.includes(e.ex)));
   S.fin=S.fin||{};const n=S.log.filter(e=>e.date===d&&(e.tpl||"")===t).length;if(n)S.fin[d]={tpl:(S.fin[d]&&S.fin[d].tpl)||t,n};
   edSai();renderHist();document.querySelector("nav [data-tab=hist]").click();const c=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===d+"|"+t);if(c){if(!c.classList.contains("dopen"))c.querySelector(".dh").click();c.scrollIntoView({block:"center"})}toast(nome+" de "+dbr(d)+" atualizado")}
@@ -1134,7 +1169,7 @@ $("#list").addEventListener("click",e=>{
 });
 $("#hist").addEventListener("click",e=>{
   const del=e.target.closest("[data-del]"),dd=e.target.closest("[data-delday]"),ed=e.target.closest("[data-edit]");
-  if(ed){const d=ed.dataset.d;if(d!==today()){edAbre(d,ed.dataset.t,ed.closest(".dayc").querySelector(".dtt b").textContent);return}if(ED)edSai();
+  if(ed){const d=ed.dataset.d;if(d!==today()){edAbre(d,ed.dataset.t,ed.closest(".dayc").querySelector(".dtt b").textContent);return}if(ED)edSai();iniMarca();
     let t=ed.dataset.t;if(!TPL[t])t=(S.fin&&S.fin[d]&&S.fin[d].tpl)||U.tpl;if(!TPL[t])t=U.tpl;
     U.date=d;$("#date").value=dbr(d);U.tpl=t;U.list=ordered(t,TPL[t]);renderTpls();renderList();
     document.querySelector("nav [data-tab=treino]").click();window.scrollTo(0,0);toast("Altere o "+t+" de hoje e finalize de novo");return}
@@ -1172,7 +1207,7 @@ function beep(){try{unlockAudio();const o=AC.createOscillator(),g=AC.createGain(
 function stopRest(){clearInterval(tInt);tInt=null;$("#timer").hidden=true;document.body.classList.remove("tm")}
 function tick(){const left=Math.ceil((tEnd-Date.now())/1000);if(left<=0){$("#tl").textContent="Descanso acabou";clearInterval(tInt);tInt=null;beep();vib([120,80,120]);setTimeout(()=>{if(!tInt)stopRest()},4000);return}$("#tl").textContent=fmtT(left)}
 function startRest(){if(!S.rest)return;unlockAudio();tEnd=Date.now()+S.rest*1000;$("#timer").hidden=false;document.body.classList.add("tm");clearInterval(tInt);tick();tInt=setInterval(tick,250)}
-renderTpls();{const x=telaV&&telaV.x;renderList();if(x)Palco.abre(x)}
+renderTpls();{const x=telaV&&telaV.x;renderList();if(x)Palco.abre(x)}iniVer();
 setSync("Salvo neste aparelho.");
 
 /* ===== Reordenar exercícios: segurar e arrastar (com animações) ===== */
