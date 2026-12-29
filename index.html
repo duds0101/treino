@@ -506,6 +506,10 @@ body.teclado .sheet .box,body.teclado #exedit .box,body.teclado #gymedit .box{ma
 .edf{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--toque);color:var(--tinta);padding:0 6px 0 var(--m);min-height:48px;font-weight:500}.edf[hidden]{display:none}
 #edx{flex:none;min-height:44px;padding:0 14px;font-family:var(--ff);font-weight:700;font-size:19px;color:var(--tinta)}
 body.edita #salvo,body.edita #tpls,body.edita #edtpl,body.edita #edex,body.edita .dado:has(#date){display:none}
+/* mover treinos */
+#st-list .erow{gap:6px;position:relative}#st-list .en{flex:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.alca{flex:none;width:44px;height:48px;margin-left:-14px;display:grid;place-items:center;touch-action:none;cursor:grab}.alca svg{fill:none;stroke:var(--segunda);stroke-width:2;stroke-linecap:round}
+.erow.move{z-index:3;margin:0 -12px;padding:0 12px;background:var(--toque);border-radius:var(--canto)}.erow.move .alca{cursor:grabbing}.erow.move .alca svg{stroke:var(--tinta)}
 </style>
 </head>
 <body data-tab="treino">
@@ -911,7 +915,7 @@ $("#tpls").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 for(const id of ["picker","ficha","exsheet","tplsheet","fasesheet","gymsheet","confirm","ask","calpop","gymedit","exedit"]){const el=$("#"+id),box=el&&el.querySelector(".box");if(!box)continue;
   let y0=0,x0=0,t0=0,rola=null,dy=0,st=0;const limpa=()=>{box.style.transition=box.style.transform=el.style.transition=el.style.backgroundColor=box.style.animation=""};
   box.addEventListener("touchstart",e=>{st=0;if(e.touches.length!==1||e.target.closest("input:not([type=checkbox]),select,textarea"))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=e.timeStamp;dy=0;rola=null;for(let n=e.target;n&&n!==el;n=n.parentElement)if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)){rola=n;break}st=1},{passive:true});
-  box.addEventListener("touchmove",e=>{if(!st)return;const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;
+  box.addEventListener("touchmove",e=>{if(!st)return;if(tpArr){st=0;return}const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;
     if(st===1){if(Math.abs(y)<6&&Math.abs(x)<6)return;if(y<=0||Math.abs(x)>y||(rola&&rola.scrollTop>0)||!e.cancelable){st=0;return}st=2;y0+=6;box.style.animation="none";box.style.transition="none";el.style.transition="none"}
     e.preventDefault();dy=Math.max(0,e.touches[0].clientY-y0);box.style.transform=`translateY(${dy}px)`;const p=1-Math.min(1,dy/box.offsetHeight);el.style.backgroundColor=`color-mix(in srgb,var(--veu) ${Math.round(p*100)}%,transparent)`},{passive:false});
   const fim=e=>{if(st!==2){st=0;return}st=0;const v=dy/Math.max(1,e.timeStamp-t0),fecha=e.type==="touchend"&&(dy>Math.min(140,box.offsetHeight*.28)||(dy>30&&v>.5)),ms=reduceM()?0:fecha?170:200;
@@ -1070,7 +1074,22 @@ $("#exok").addEventListener("click",()=>{const n=$("#exname").value.trim().repla
   const name=ensureEx(n,g);S.gmap[name]=g;GRP[name]=g;touchTpl();shDirty.exsheet=true;exClose();renderEd();toast("Exercício criado")});
 $("#exname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#exok").click()}});
 $("#ed-list").addEventListener("click",e=>{const be=e.target.closest("[data-e]"),bd=e.target.closest("[data-d]");if(be)openExEdit(be.dataset.e);else if(bd){const x=bd.dataset.d;askConfirm("Excluir exercício?","“"+x+"” será excluído da lista e de todos os treinos. Os registros já feitos continuam no histórico.","Excluir",()=>{const row=[...document.querySelectorAll("#ed-list .erow")].find(r=>r.dataset.ex===x);if(row)shrink(row,()=>delEx(x));else delEx(x)})}});
-function renderTplSheet(){const n=S.tplList.length;$("#st-list").innerHTML=S.tplList.map(t=>`<div class="erow" data-t="${esc(t.name)}"><span class="en">${esc(t.name)}<small>${t.ex.length} ${t.ex.length===1?"exercício":"exercícios"}</small></span><span class="eb"><button class="ebtn n" data-rt="${esc(t.name)}" aria-label="Renomear o treino ${esc(t.name)}">Renomear</button><button class="ebtn" data-dt="${esc(t.name)}" aria-label="Excluir o treino ${esc(t.name)}"${n<2?" disabled":""}>Excluir</button></span></div>`).join("");$("#st-note").hidden=n>1}
+function renderTplSheet(){const n=S.tplList.length;$("#st-list").innerHTML=S.tplList.map(t=>`<div class="erow" data-t="${esc(t.name)}"><button type="button" class="alca" aria-label="Mover ${esc(t.name)}. Use as setas para cima e para baixo"><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 2h14M1 8h14"/></svg></button><span class="en">${esc(t.name)}<small>${t.ex.length} ${t.ex.length===1?"exercício":"exercícios"}</small></span><span class="eb"><button class="ebtn n" data-rt="${esc(t.name)}" aria-label="Renomear o treino ${esc(t.name)}">Renomear</button><button class="ebtn" data-dt="${esc(t.name)}" aria-label="Excluir o treino ${esc(t.name)}"${n<2?" disabled":""}>Excluir</button></span></div>`).join("");$("#st-note").hidden=n>1}
+/* ordem dos treinos: arrastar pela alça (ou segurar o nome); setas no teclado */
+var tpArr=null;
+(function(){const L=$("#st-list"),bx=$("#tplsheet .box");let t=null,pd=null,raf=0;const linhas=()=>[...L.querySelectorAll(".erow")];
+  const grava=()=>{const n=linhas().map(x=>x.dataset.t);if(n.join("|")===S.tplList.map(x=>x.name).join("|"))return false;S.tplList=n.map(k=>S.tplList.find(x=>x.name===k));syncTpl();touchTpl();shDirty.tplsheet=true;return true};
+  const desliza=(el,de)=>{if(!reduceM())el.animate([{transform:`translateY(${de-el.getBoundingClientRect().top}px)`},{transform:"none"}],{duration:160,easing:"ease"})};
+  function poe(){const a=tpArr;if(!a)return;const c=a.el,topo=()=>{c.style.transform="none";const y=c.getBoundingClientRect().top;c.style.transform=`translateY(${a.y-a.dy-y}px)`};topo();
+    for(let i=0;i<20;i++){const q=c.getBoundingClientRect(),m=q.top+q.height/2,A=c.previousElementSibling,P=c.nextElementSibling;let o=null,y;if(A&&(y=A.getBoundingClientRect(),m<y.top+y.height/2)){o=A;L.insertBefore(c,A)}else if(P&&(y=P.getBoundingClientRect(),m>y.top+y.height/2)){o=P;L.insertBefore(P,c)}if(!o)break;desliza(o,y.top);topo()}
+    const b=bx.getBoundingClientRect();if(a.y<b.top+70)bx.scrollTop-=6;else if(a.y>innerHeight-40)bx.scrollTop+=6;raf=requestAnimationFrame(poe)}
+  function pega(el,y){L.getAnimations({subtree:true}).forEach(x=>x.finish());tpArr={el,y,dy:y-el.getBoundingClientRect().top};el.classList.add("move");vib(25);raf=requestAnimationFrame(poe)}
+  function solta(){clearTimeout(t);pd=null;if(!tpArr)return;cancelAnimationFrame(raf);const c=tpArr.el,y=c.getBoundingClientRect().top;c.style.transform="";c.classList.remove("move");desliza(c,y);setTimeout(()=>{tpArr=null},0);if(grava())toast("Ordem salva")}
+  L.addEventListener("pointerdown",e=>{if(e.button>0||tpArr)return;const el=e.target.closest(".erow");if(!el)return;if(e.target.closest(".alca")){pega(el,e.clientY);return}if(!e.target.closest(".en"))return;pd={x:e.clientX,y:e.clientY};clearTimeout(t);t=setTimeout(()=>{if(pd)pega(el,pd.y)},380)});
+  addEventListener("pointermove",e=>{if(tpArr){tpArr.y=e.clientY;return}if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>10){clearTimeout(t);pd=null}});
+  addEventListener("pointerup",solta);addEventListener("pointercancel",solta);
+  L.addEventListener("touchmove",e=>{if(tpArr&&e.cancelable)e.preventDefault()},{passive:false});L.addEventListener("contextmenu",e=>{if(e.target.closest(".erow"))e.preventDefault()});
+  L.addEventListener("keydown",e=>{const b=e.target.closest(".alca");if(!b||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();const el=b.closest(".erow"),o=e.key==="ArrowUp"?el.previousElementSibling:el.nextElementSibling;if(!o)return;if(e.key==="ArrowUp")L.insertBefore(el,o);else L.insertBefore(o,el);grava();b.focus()})})();
 /* renomear treino: o nome muda na lista e nos treinos já salvos */
 function renomeiaTreino(old,nw){const t=S.tplList.find(x=>x.name===old);if(!t)return;
   const ocupado=new Set(S.log.filter(e=>e.tpl===nw).map(e=>e.date)); /* dia que já tem um treino antigo com o nome novo não é misturado */
