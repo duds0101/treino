@@ -655,7 +655,6 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
       <div class="bar"><button class="btn p" id="c-save">Salvar configuração</button><button class="btn" id="b-rest">Restaurar da planilha</button></div>
     </div>
   </details>
-  <div class="zone"><button class="btn" id="b-wipe">Apagar dados</button></div>
 </section>
 </main>
 <div class="sheet" id="ficha" role="dialog" aria-modal="true" aria-label="Treino, data, fase e unidade"><div class="box">
@@ -1371,10 +1370,6 @@ function applyBackup(d,keep){if(!d||!Array.isArray(d.log))throw 0;
     if(Array.isArray(d.custom))d.custom.forEach(c=>{if(c&&c.name&&c.group&&!S.custom.some(x=>x.name===c.name)){S.custom.push({name:String(c.name),group:String(c.group)});GRP[c.name]=String(c.group)}});
     if(Array.isArray(d.units))d.units.forEach(u=>{if(typeof u==="string"&&u&&!S.units.includes(u))S.units.push(u)});if(typeof d.unit==="string"&&d.unit&&S.units.includes(d.unit)&&!S.unit){S.unit=d.unit;U.unit=d.unit}
     save();renderGym();renderTpls();renderList()}
-$("#b-wipe").addEventListener("click",()=>askConfirm("Apagar os dados deste aparelho?",S.scriptUrl?"Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. O que já foi enviado fica na planilha, e você pode restaurar de lá. O endereço do script é mantido.":"Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. Isso não pode ser desfeito.","Apagar",()=>{
-  const keep={scriptUrl:S.scriptUrl,scriptPass:S.scriptPass,sheetUrl:S.sheetUrl};
-  wiping=true;try{localStorage.removeItem(TELA);localStorage.removeItem(PASSO);localStorage.removeItem(COPIA);localStorage.setItem(KEY,JSON.stringify(keep))}catch(_){}
-  location.reload()}));
 $("#date").value=dbr(U.date);const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];let CM=[0,0];
 function drawCal(){const y=CM[0],m=CM[1];$("#ctitle").textContent=MES[m][0].toUpperCase()+MES[m].slice(1)+" de "+y;const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let h="DSTQQSS".split("").map(x=>`<span>${x}</span>`).join("")+"<span></span>".repeat(f);for(let d=1;d<=n;d++){const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");h+=`<button data-d="${iso}" aria-pressed="${iso===U.date}" class="${iso===today()?"td":""}">${d}</button>`}$("#cgrid").innerHTML=h}
 function pickDate(iso){U.date=iso;$("#date").value=dbr(iso);$("#calpop").hidden=true;renderList()}
