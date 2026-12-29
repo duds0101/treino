@@ -502,12 +502,17 @@ nav [aria-selected=false] i{transition:none}
 .gyacoes{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.gyacoes #gyedit{margin-left:auto}.gyacoes [hidden]{display:none}
 body.teclado .sheet,body.teclado #exedit,body.teclado #gymedit{bottom:var(--teclado)}
 body.teclado .sheet .box,body.teclado #exedit .box,body.teclado #gymedit .box{max-height:100%;overflow-y:auto}
+/* editando um treino de outro dia */
+.edf{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--toque);color:var(--tinta);padding:0 6px 0 var(--m);min-height:48px;font-weight:500}.edf[hidden]{display:none}
+#edx{flex:none;min-height:44px;padding:0 14px;font-family:var(--ff);font-weight:700;font-size:19px;color:var(--tinta)}
+body.edita #salvo,body.edita #tpls,body.edita #edtpl,body.edita #edex,body.edita .dado:has(#date){display:none}
 </style>
 </head>
 <body data-tab="treino">
 <main>
 <section id="v-treino">
   <div class="alto" id="alto">
+    <div class="edf" id="edf" hidden><span id="edq"></span><button type="button" id="edx">Cancelar</button></div>
     <div class="topo">
       <button type="button" class="qual" id="qual" aria-haspopup="dialog"><span class="vh" id="q-treino"></span><span id="q-data"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button>
       <button type="button" id="finish" aria-label="Finalizar treino">Finalizar</button>
@@ -531,7 +536,7 @@ body.teclado .sheet .box,body.teclado #exedit .box,body.teclado #gymedit .box{ma
   <div id="list"></div>
   <button type="button" id="openpick"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Adicionar exercício</button>
   <div id="picker" role="dialog" aria-modal="true" aria-label="Adicionar exercício" hidden><div class="box"><div class="pkh"><h2>Adicionar exercício</h2><button class="ico" id="edex" aria-label="Editar exercícios">Editar</button></div><div id="pickl"></div><div class="act"><button class="btn" id="closepick">Pronto</button></div></div></div>
-  <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div class="box"><h3 id="ct">Tem certeza?</h3><div class="last" id="cmsg"></div><p class="note">Desmarque o que você não fez hoje.</p><div id="cklist"></div><div class="act"><button class="btn" id="no">Voltar</button><button class="btn p" id="yes">Sim, finalizar</button></div></div></div>
+  <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div class="box"><h3 id="ct">Tem certeza?</h3><div class="last" id="cmsg"></div><p class="note" id="cnota">Desmarque o que você não fez hoje.</p><div id="cklist"></div><div class="act"><button class="btn" id="no">Voltar</button><button class="btn p" id="yes">Sim, finalizar</button></div></div></div>
   <div id="calpop" role="dialog" aria-modal="true" aria-label="Escolher a data" hidden><div class="box"><div class="calh"><button class="sq" id="cprev" aria-label="Mês anterior">‹</button><b id="ctitle"></b><button class="sq" id="cnext" aria-label="Próximo mês">›</button></div><div class="grid" id="cgrid"></div><div class="act"><button class="btn" id="chj">Hoje</button><button class="btn p" id="cclose">Fechar</button></div></div></div>
   <p class="vh" id="fala" aria-live="polite"></p>
 </section>
@@ -651,7 +656,7 @@ if(!stored){
 }
 var wiping=false;function save(){if(wiping)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Não foi possível salvar neste navegador")}pushSettings()}
 function dk(){return U.date+"|"+U.tpl}
-function sessOk(){const s=new Set(S.log.filter(e=>e.date===U.date&&!isSeed(e)).map(e=>e.tpl||""));s.add(U.tpl);return s.size<=3}
+function sessOk(){const s=new Set(S.log.filter(e=>e.date===U.date&&!isSeed(e)).map(e=>e.tpl||""));s.add(U.tpl);return !!ED||s.size<=3}
 const keyOf=e=>e.date+"|"+e.ex+(e.tpl?"|"+e.tpl:"");const lkey=e=>e.date+"|"+e.ex;
 const isSeed=e=>!!e.seed||e.obs==="da planilha";
 const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -695,9 +700,13 @@ function onSnap(snap){
 }
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)}
 if(S.tpl==="Full body enxuto")S.tpl="Full body";if(S.fin)for(const k in S.fin)if(S.fin[k].tpl==="Full body enxuto")S.fin[k].tpl="Full body";
+/* edição de um treino de outro dia: S.ed guarda fase, unidade e ordem atuais, devolvidas ao sair (ou ao reabrir o app) */
+var ED=null;
+function edVolta(){const o=S.ed;if(!o)return;S.fase=o.fase;if(!o.unit||(S.units||[]).includes(o.unit))S.unit=o.unit;S.order=S.order||{};if(o.ordem)S.order[o.t]=o.ordem;else delete S.order[o.t];if(S.draft)delete S.draft[o.d+"|"+o.t];delete S.ed}
+if(S.ed){edVolta();save()}
 const ordered=(t,l)=>{const o=(S.order&&S.order[t])||[];return [...l].sort((a,b)=>{const i=o.indexOf(a),j=o.indexOf(b);return (i<0?1e9:i)-(j<0?1e9:j)})};
 const U={tpl:TPL[S.tpl]?S.tpl:tplNames()[0],date:today(),unit:S.unit||""};const TELA=KEY+"_tela";let telaV=null;try{telaV=JSON.parse(localStorage.getItem(TELA)||"null")}catch(_){}if(!(telaV&&telaV.d===today()&&TPL[telaV.t]))telaV=null;if(telaV)U.tpl=telaV.t;
-function guardaTela(x){if(wiping)return;try{localStorage.setItem(TELA,JSON.stringify({d:today(),t:U.tpl,x}))}catch(_){}}
+function guardaTela(x){if(wiping||ED)return;try{localStorage.setItem(TELA,JSON.stringify({d:today(),t:U.tpl,x}))}catch(_){}}
 U.list=ordered(U.tpl,TPL[U.tpl]);
 const lastFor=(ex,d)=>{const eu=cur(ex),c=ALL().map((e,i)=>[e,i]).filter(([e])=>e.ex===ex&&(e.date<d||(e.date===d&&d===U.date&&e.tpl&&e.tpl!==U.tpl&&(!eu||(e.hr||"")<(eu.hr||""))))).sort(([a,i],[b,j])=>b.date.localeCompare(a.date)||(b.hr||"").localeCompare(a.hr||"")||j-i).map(x=>x[0]);return (U.unit&&c.find(e=>e.unid===U.unit))||c[0]};
 const fmt=e=>{const p=[];if(e.carga!=null)p.push(kg(e.carga)+(e.un==="pl"?(+e.carga===1?" placa":" placas"):" kg"));const r=repsOf(e);if(r!=null)p.push(e.series?e.series+" × "+r:r+" reps");else if(e.series)p.push(e.series+" séries");return p.join(" · ")||"sem carga"};
@@ -782,7 +791,7 @@ const Palco=(()=>{
     em(g("c-series"),".v").classList.toggle("muda",!!l&&!!l.series&&+d.n!==+l.series);em(g("c-reps"),".v").classList.toggle("muda",lr!=null&&r!=null&&r!==+lr);
     g("alvo").textContent=NOME[campo];g("menos").setAttribute("aria-label","Diminuir "+NOME[campo]);g("mais").setAttribute("aria-label","Aumentar "+NOME[campo]);
     g("limpa").hidden=campo!=="reps"||!d.r;g("ref").hidden=true;
-    const cs=cartoes(),i=cs.indexOf(c),A=cs[i-1],X=cs[i+1];g("ant").classList.toggle("some",!A);g("ant").disabled=!A;g("ant-nome").textContent=A?A.dataset.ex:"";g("prox-nome").textContent=X?X.dataset.ex:"Finalizar treino"}
+    const cs=cartoes(),i=cs.indexOf(c),A=cs[i-1],X=cs[i+1];g("ant").classList.toggle("some",!A);g("ant").disabled=!A;g("ant-nome").textContent=A?A.dataset.ex:"";g("prox-nome").textContent=X?X.dataset.ex:ED?"Salvar alterações":"Finalizar treino"}
 
   function encaixa(){}
   function acompanha(){
@@ -882,7 +891,7 @@ function renderHist(){
   const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],mc={};gs.forEach(g=>{const m=g.d.slice(0,7);mc[m]=(mc[m]||0)+1});let pm="";const ano=today().slice(0,4);
   const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],ANT=(()=>{const m=new Map(),u=new Map();ALL().map((e,i)=>[e,i]).sort(([a,i],[b,j])=>a.date.localeCompare(b.date)||(a.hr||"").localeCompare(b.hr||"")||i-j).forEach(([e])=>{if(e.carga==null)return;const k=e.ex+"|"+(e.unid||"")+"|"+(e.un==="pl"?"pl":"kg"),a=u.get(k);if(a!=null&&a!==+e.carga)m.set(e,Math.round((e.carga-a)*100)/100);u.set(k,+e.carga)});return m})(),col=e=>{const df=ANT.get(e),r=repsOf(e),pl=e.un==="pl",q=r!=null?(e.series?e.series+" × "+r:r+" reps"):(e.series?e.series+" séries":"");return (e.carga!=null?` <b>${df?`<span class="d">${df>0?"+":"−"}${esc(kg(Math.abs(df)))}</span> `:""}${esc(kg(e.carga))}</b> <small>${pl?(+e.carga===1?"placa":"placas"):"kg"}</small>`:"<b></b><small></small>")+` <i>${esc(q).replace(" × ","<small>×</small>")}</i>`};
   $("#hist").innerHTML=gs.length?gs.map(g=>{const d=g.d,es=g.es,mk=d.slice(0,7),mh=mk!==pm?`<div class="mh" role="heading" aria-level="2"><span>${MESES[+mk.slice(5,7)-1]}${mk.slice(0,4)===ano?"":" "+mk.slice(0,4)}</span><small>${mc[mk]} ${mc[mk]===1?"treino":"treinos"}</small></div>`:"";pm=mk;const hr=es.map(e=>e.hr).filter(Boolean).sort()[0]||"",fin=S.fin&&S.fin[d],fs=[...new Set(es.map(e=>e.fase).filter(Boolean))],us=[...new Set(es.map(e=>e.unid).filter(Boolean))],tn=g.t||(fin&&fin.tpl)||"Treino",wd=DIAS[new Date(d+"T12:00:00").getDay()];
-    return mh+`<section class="dayc" data-f="${esc(fs[0]||"")}" data-k="${esc(d+"|"+g.t)}"><button type="button" class="dh" aria-expanded="false" aria-label="${esc(tn+", "+wd+", "+dbr(d)+(hr?" às "+hr:"")+(fs.length?", "+fs.join(" / "):""))}"><span class="dd"><b>${d.slice(8)}</b></span><span class="dtt"><b>${esc(tn)}</b><small><span class="sem">${wd}</span><span class="cheia">${wd.slice(0,3)}, ${dbr(d)}${hr?` <i class="hora">${hr}</i>`:""}</span></small></span><span class="dr">${esc(fs.join(" / "))}</span><i class="seta" aria-hidden="true"></i></button><div class="dbody"><div class="dinner">${us.length?`<div class="dmeta">${esc(us.join(" / "))}</div>`:""}`+es.map(e=>`<div class="hw"><button type="button" class="hrow"><span class="hn">${esc(e.ex)}${e.obs?`<small>${esc(e.obs)}</small>`:""}</span><span class="hv">${col(e)}</span></button><div class="hact"><button type="button" class="btn" data-del="1" data-d="${esc(d)}" data-t="${esc(g.t)}" data-x="${esc(e.ex)}">Apagar registro</button></div></div>`).join("")+`<div class="dfoot">${d===today()?`<button type="button" class="dday ded" data-edit="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Editar treino</button>`:""}<button type="button" class="dday" data-delday="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Apagar este treino</button></div></div></div></section>`}).join(""):'<p class="empty">Nenhum registro ainda. Finalize um treino na aba Treino.</p>';
+    return mh+`<section class="dayc" data-f="${esc(fs[0]||"")}" data-k="${esc(d+"|"+g.t)}"><button type="button" class="dh" aria-expanded="false" aria-label="${esc(tn+", "+wd+", "+dbr(d)+(hr?" às "+hr:"")+(fs.length?", "+fs.join(" / "):""))}"><span class="dd"><b>${d.slice(8)}</b></span><span class="dtt"><b>${esc(tn)}</b><small><span class="sem">${wd}</span><span class="cheia">${wd.slice(0,3)}, ${dbr(d)}${hr?` <i class="hora">${hr}</i>`:""}</span></small></span><span class="dr">${esc(fs.join(" / "))}</span><i class="seta" aria-hidden="true"></i></button><div class="dbody"><div class="dinner">${us.length?`<div class="dmeta">${esc(us.join(" / "))}</div>`:""}`+es.map(e=>`<div class="hw"><button type="button" class="hrow"><span class="hn">${esc(e.ex)}${e.obs?`<small>${esc(e.obs)}</small>`:""}</span><span class="hv">${col(e)}</span></button><div class="hact"><button type="button" class="btn" data-del="1" data-d="${esc(d)}" data-t="${esc(g.t)}" data-x="${esc(e.ex)}">Apagar registro</button></div></div>`).join("")+`<div class="dfoot"><button type="button" class="dday ded" data-edit="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Editar treino</button><button type="button" class="dday" data-delday="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Apagar este treino</button></div></div></div></section>`}).join(""):'<p class="empty">Nenhum registro ainda. Finalize um treino na aba Treino.</p>';
   if(od){const s=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===od);if(s){s.classList.add("dopen");s.querySelector(".dh").setAttribute("aria-expanded","true")}}
 }
 function histDel(fn,d){const rm=S.log.filter(fn);rm.forEach(dropEntry);S.log=S.log.filter(x=>!fn(x));const left=S.log.filter(x=>x.date===d).length;if(S.fin&&S.fin[d]){if(left)S.fin[d].n=left;else delete S.fin[d]}save();renderHist();renderList()}
@@ -912,7 +921,7 @@ for(const id of ["picker","ficha","exsheet","tplsheet","fasesheet","gymsheet","c
 const dbr=i=>i.split("-").reverse().join("/");
 $("#date").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,8);e.target.value=d.slice(0,2)+(d.length>2?"/"+d.slice(2,4):"")+(d.length>4?"/"+d.slice(4):"");if(d.length===8){const iso=d.slice(4)+"-"+d.slice(2,4)+"-"+d.slice(0,2),t=new Date(iso+"T12:00:00");if(!isNaN(t)&&t.toISOString().slice(0,10)===iso){U.date=iso;renderList()}else toast("Data inválida")}});
 $("#date").addEventListener("blur",e=>{e.target.value=dbr(U.date)});
-$("#fase").addEventListener("change",e=>{S.fase=e.target.value;save()});
+$("#fase").addEventListener("change",e=>{if(ED)ED.fMud=true;S.fase=e.target.value;save()});
 /* janelas sobem acima do teclado */
 if(window.visualViewport){const vv=visualViewport,ajusta=()=>{const k=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),on=k>120;document.documentElement.style.setProperty("--teclado",(on?k:0)+"px");document.body.classList.toggle("teclado",on);const a=document.activeElement;if(on&&a&&a.closest(".sheet,#exedit,#gymedit"))a.scrollIntoView({block:"nearest"})};vv.addEventListener("resize",ajusta);vv.addEventListener("scroll",ajusta)}
 function renderGym(){const s=$("#gym");if(!s)return;if(S.units.length){if(!S.units.includes(U.unit)){U.unit=S.units[0];S.unit=U.unit}}else{U.unit="";S.unit=""}s.innerHTML=(S.units.length?"":'<option value="">Sem unidade</option>')+S.units.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join("")+'<option value="__new">＋ Nova unidade…</option>';s.value=U.unit}
@@ -931,7 +940,7 @@ function renderGymSheet(){const tem=S.units.length>0;if(!tem)gyEd=false;$("#gyed
 let gmOld=null;
 $("#edgym").addEventListener("click",e=>openSheet("gymsheet",e.currentTarget));
 $("#gydone").addEventListener("click",closeSheet);
-$("#gy-list").addEventListener("click",e=>{const o=e.target.closest("[data-su]");if(o){U.unit=S.unit=o.dataset.su;save();renderGym();renderList();marcaFicha();closeSheet();return}const r=e.target.closest("[data-ru]"),d=e.target.closest("[data-du]");
+$("#gy-list").addEventListener("click",e=>{const o=e.target.closest("[data-su]");if(o){if(ED)ED.uMud=true;U.unit=S.unit=o.dataset.su;save();renderGym();renderList();marcaFicha();closeSheet();return}const r=e.target.closest("[data-ru]"),d=e.target.closest("[data-du]");
   if(r){gmOld=r.dataset.ru;$("#gmname").value=gmOld;$("#gymedit").hidden=false;$("#gmname").focus();$("#gmname").select();return}
   if(d){const name=d.dataset.du,row=d.closest(".erow");askConfirm("Excluir unidade?","A unidade “"+name+"” sai da lista. Os registros já feitos continuam no histórico com esse nome.","Excluir",()=>{shrink(row,()=>{S.units=S.units.filter(x=>x!==name);S.unitsAt=Date.now();if(U.unit===name)U.unit="";if(S.unit===name)S.unit="";save();shDirty.gymsheet=true;renderGymSheet();toast("Unidade excluída")})})}});
 function gmSave(){const n=$("#gmname").value.trim().replace(/\s+/g," ");if(!n){toast("Digite o nome da unidade");return}if(n===gmOld){$("#gymedit").hidden=true;return}if(S.units.some(x=>x!==gmOld&&x.toLowerCase()===n.toLowerCase())){toast("Já existe uma unidade com esse nome");return}const i=S.units.indexOf(gmOld);if(i<0){$("#gymedit").hidden=true;return}S.units[i]=n;S.unitsAt=Date.now();S.log.forEach(e=>{if(e.unid===gmOld){e.unid=n;pushEntry(e)}});if(U.unit===gmOld)U.unit=n;if(S.unit===gmOld)S.unit=n;save();shDirty.gymsheet=true;$("#gymedit").hidden=true;renderGymSheet();toast("Unidade renomeada")}
@@ -943,15 +952,15 @@ function refreshBtn(card){const ex=card.dataset.ex;S.draft=S.draft||{};const d=S
 $("#list").addEventListener("input",e=>{const c=e.target.closest(".card");if(c)refreshBtn(c)});
 function catalog(){const emT=[...new Set(S.tplList.flatMap(t=>t.ex))],usa=new Set(emT),rm=new Set(S.removed.filter(x=>!usa.has(x))),gm=S.gmap||{},g={},seen=new Set();const put=(x,k)=>{if(rm.has(x)||seen.has(x))return;seen.add(x);const kk=gm[x]||k;(g[kk]=g[kk]||[]).push(x)};for(const k in EX)EX[k].forEach(x=>put(x,k));S.custom.forEach(c=>put(c.name,c.group));emT.forEach(x=>put(x,GRP[x]||"Outros"));[...new Set(ALL().map(e=>e.ex))].sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(x=>put(x,GRP[x]||"Outros"));if(g.Perna)g.Perna.sort((a,b)=>prank(a)-prank(b));const o={};GORDER.forEach(k=>{if(g[k]&&g[k].length)o[k]=g[k]});Object.keys(g).sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(k=>{if(!o[k]&&g[k].length)o[k]=g[k]});return o}
 let finHr="";function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
-function savePending(skip){skip=skip||new Set();let n=0;document.querySelectorAll("#list .card").forEach(card=>{const ex=card.dataset.ex,i=S.log.findIndex(x=>x.date===U.date&&x.ex===ex&&(x.tpl===U.tpl||!x.tpl));if(skip.has(ex)){if(i>=0){dropEntry(S.log[i]);S.log.splice(i,1)}return}const carga=num(card.querySelector(".kg").value),reps=num(card.querySelector(".rp").value),obs=card.querySelector(".obs").value.trim();if(carga==null&&reps==null)return;const en={date:U.date,fase:S.fase,ex,carga,series:+card.querySelector(".sn").dataset.n,reps,obs};if(card.querySelector(".unit").dataset.un==="pl")en.un="pl";if(U.unit)en.unid=U.unit;en.tpl=U.tpl;en.hr=(i>=0&&S.log[i].hr)||finHr||hhmm();if(i>=0)S.log[i]=en;else S.log.push(en);pushEntry(en);n++});return n}
+function savePending(skip){skip=skip||new Set();let n=0;document.querySelectorAll("#list .card").forEach(card=>{const ex=card.dataset.ex,i=S.log.findIndex(x=>x.date===U.date&&x.ex===ex&&(x.tpl===U.tpl||!x.tpl));if(skip.has(ex)){if(i>=0){dropEntry(S.log[i]);S.log.splice(i,1)}return}const carga=num(card.querySelector(".kg").value),reps=num(card.querySelector(".rp").value),obs=card.querySelector(".obs").value.trim();if(carga==null&&reps==null)return;const en={date:U.date,fase:S.fase,ex,carga,series:+card.querySelector(".sn").dataset.n,reps,obs};if(card.querySelector(".unit").dataset.un==="pl")en.un="pl";if(U.unit)en.unid=U.unit;en.tpl=U.tpl;if(ED){const o=i>=0?S.log[i]:S.log.find(x=>x.date===ED.d&&(x.tpl||"")===ED.t);if(o&&!ED.fMud)en.fase=o.fase;if(o&&!ED.uMud){if(o.unid)en.unid=o.unid;else delete en.unid}}en.hr=(i>=0&&S.log[i].hr)||finHr||(ED?"":hhmm());if(!en.hr)delete en.hr;if(i>=0)S.log[i]=en;else S.log.push(en);pushEntry(en);n++});return n}
 const ckd=d=>{const m=/^(?:(\S+) (kg|placas))?(?: · )?(.*)$/.exec(d);return ` <i>${esc(m[1]||"")}</i> <small>${m[2]||""}</small> <em>${esc(m[3]).replace(" × ","<small>×</small>")}</em>`};
-function ckSync(){const bx=[...document.querySelectorAll("#cklist input")],n=bx.filter(i=>i.checked).length;$("#cmsg").innerHTML="<b>"+n+" de "+bx.length+"</b> "+(bx.length===1?"exercício":"exercícios")+" do "+esc(U.tpl)+" em "+dbr(U.date)+".";$("#yes").disabled=n===0}
+function ckSync(){const bx=[...document.querySelectorAll("#cklist input")],n=bx.filter(i=>i.checked).length;$("#cmsg").innerHTML="<b>"+n+" de "+bx.length+"</b> "+(bx.length===1?"exercício":"exercícios")+" do "+esc(ED?ED.nome:U.tpl)+" em "+dbr(U.date)+".";$("#yes").disabled=n===0}
 const PASSO=KEY+"_passo";let passosEx={};try{passosEx=JSON.parse(localStorage.getItem(PASSO)||"{}")||{}}catch(_){}const passoDe=x=>[1,2.5,5].includes(passosEx[x])?passosEx[x]:2.5;function poePasso(x,v){passosEx[x]=v;try{localStorage.setItem(PASSO,JSON.stringify(passosEx))}catch(_){}}
 function viraPadrao(L){for(const k in S.draft||{}){if(k===dk()||k.slice(0,10)!==U.date)continue;for(const e of L){const d=S.draft[k][e.ex];if(!d)continue;if(d.o)S.draft[k][e.ex]={...d,k:e.carga!=null?kg(e.carga):"",r:repsOf(e)??"",n:e.series||3,u:e.un==="pl"?"pl":"kg"};else delete S.draft[k][e.ex]}if(!Object.keys(S.draft[k]).length)delete S.draft[k]}}
 /* uma vez só: rascunhos deixados por versões anteriores por cima de um valor já salvo no mesmo dia */
 try{if(!localStorage.getItem(KEY+"_padrao")){for(const k in S.draft||{}){const d=k.slice(0,10),t=k.slice(11);for(const x in S.draft[k])if(S.log.some(e=>e.date===d&&e.ex===x&&e.tpl&&e.tpl!==t)&&!S.log.some(e=>e.date===d&&e.ex===x&&e.tpl===t))delete S.draft[k][x];if(!Object.keys(S.draft[k]).length)delete S.draft[k]}localStorage.setItem(KEY+"_padrao","1");save()}}catch(_){}
 const NOVOS=new Set();let diaVisto=today();
-function viraDia(segue){const h=today();if(h===diaVisto)return false;diaVisto=h;const de=U.date,k=dk();if(de===h)return false;
+function viraDia(segue){if(ED)return false;const h=today();if(h===diaVisto)return false;diaVisto=h;const de=U.date,k=dk();if(de===h)return false;
   const d=S.draft&&S.draft[k],hoje=()=>{if(d){S.draft[h+"|"+U.tpl]=Object.assign({},d,S.draft[h+"|"+U.tpl]||{});delete S.draft[k]}U.date=h;$("#date").value=dbr(h);save();renderList()};
   if(!d||!Object.keys(d).length){hoje();return false}
   $("#confirm").hidden=true;askConfirm("De que dia é este treino?","Você começou em "+dm(de)+" e o dia mudou.","Hoje, "+dm(h),()=>{hoje();if(segue)segue()});
@@ -962,7 +971,7 @@ $("#cklist").addEventListener("change",ckSync);
 $("#confirm").addEventListener("click",e=>{if(e.target.id==="confirm")e.target.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#done").hidden=true;$("#confirm").hidden=true;$("#calpop").hidden=true}});
 $("#no").addEventListener("click",()=>{$("#confirm").hidden=true});
-$("#yes").addEventListener("click",()=>{const skip=new Set([...document.querySelectorAll("#cklist input")].filter(i=>!i.checked).map(i=>i.value));finHr=hhmm();savePending(skip);finHr="";if(S.draft)delete S.draft[dk()];viraPadrao(S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)));S.log.forEach(e=>{if(e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)&&e.fase!==S.fase){e.fase=S.fase;try{pushEntry(e)}catch(_){}}});const t=S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl).length;$("#confirm").hidden=true;if(!t){if(S.fin&&!S.log.some(e=>e.date===U.date))delete S.fin[U.date];save();renderList();toast("Nenhum exercício registrado");return}S.fin=S.fin||{};S.fin[U.date]={tpl:U.tpl,n:t};const dn=U.tpl,nx=nextTpl(dn);S.tpl=nx;U.tpl=nx;U.list=ordered(nx,TPL[nx]);renderTpls();save();renderList();window.scrollTo(0,0);$("#dmsg").textContent=dn+" registrado em "+dbr(U.date)+".";$("#done").hidden=false;$("#dok").focus();sendSheet(true)});
+$("#yes").addEventListener("click",()=>{const skip=new Set([...document.querySelectorAll("#cklist input")].filter(i=>!i.checked).map(i=>i.value));finHr=ED?ED.hr:hhmm();savePending(skip);finHr="";if(S.draft)delete S.draft[dk()];viraPadrao(S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)));if(!ED||ED.fMud)S.log.forEach(e=>{if(e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)&&e.fase!==S.fase){e.fase=S.fase;try{pushEntry(e)}catch(_){}}});const t=S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl).length;$("#confirm").hidden=true;if(ED){edSalva();if(typeof sendSheet==="function")sendSheet(true);return}if(!t){if(S.fin&&!S.log.some(e=>e.date===U.date))delete S.fin[U.date];save();renderList();toast("Nenhum exercício registrado");return}S.fin=S.fin||{};S.fin[U.date]={tpl:U.tpl,n:t};const dn=U.tpl,nx=nextTpl(dn);S.tpl=nx;U.tpl=nx;U.list=ordered(nx,TPL[nx]);renderTpls();save();renderList();window.scrollTo(0,0);$("#dmsg").textContent=dn+" registrado em "+dbr(U.date)+".";$("#done").hidden=false;$("#dok").focus();sendSheet(true)});
 function nextTpl(t){const all=tplNames(),pool=all.filter(n=>n.toLowerCase()!=="livre"),L=pool.length?pool:all,i=L.indexOf(t);return L[(i+1)%L.length]}
 
 /* ===== concluído: tátil + volume (só apresentação; roda depois do registro) ===== */
@@ -1016,7 +1025,20 @@ $("#exdone").addEventListener("click",closeSheet);$("#tpdone").addEventListener(
 $("#edex").addEventListener("click",e=>openSheet("exsheet",e.currentTarget));
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ask").hidden){askClose();return}if(!$("#exedit").hidden){exClose();return}if(shOpen)closeSheet()});
 const touchTpl=()=>{S.tplAt=Date.now();save()};
-function tplSet(t,arr){const e=S.tplList.find(q=>q.name===t);if(e){e.ex=arr;TPL[t]=arr}}
+function tplSet(t,arr){if(ED){TPL[arguments[0]]=arguments[1];return}const e=S.tplList.find(q=>q.name===t);if(e){e.ex=arr;TPL[t]=arr}}
+function edAbre(d,t,nome){if(ED)edSai();const es=S.log.filter(e=>e.date===d&&(e.tpl||"")===t);if(!es.length)return;
+  const hr=es.map(e=>e.hr).filter(Boolean).sort()[0]||"",un=es.map(e=>e.unid).find(Boolean)||"",fs=es.map(e=>e.fase).find(Boolean)||"";
+  S.ed={d,t,fase:S.fase,unit:S.unit||"",ordem:S.order&&S.order[t]?[...S.order[t]]:null};ED={d,t,nome,hr,volta:U.tpl,fMud:false,uMud:false};
+  if(S.draft)delete S.draft[d+"|"+t];const l=ordered(t,[...new Set([...(TPL[t]||[]),...es.map(e=>e.ex)])]);TPL[t]=[...l];
+  if([...$("#fase").options].some(o=>o.value===fs)){S.fase=fs;$("#fase").value=fs}if(un&&S.units.includes(un))U.unit=S.unit=un;
+  U.date=d;$("#date").value=dbr(d);U.tpl=t;U.list=l;save();edPinta();renderGym();renderTpls();renderList();
+  document.querySelector("nav [data-tab=treino]").click();window.scrollTo(0,0)}
+function edSai(){if(!ED)return;const v=ED.volta;ED=null;edVolta();syncTpl();$("#fase").value=S.fase;U.unit=S.unit||"";U.date=today();diaVisto=today();$("#date").value=dbr(U.date);U.tpl=TPL[v]?v:tplNames()[0];U.list=ordered(U.tpl,TPL[U.tpl]);save();edPinta();renderGym();renderTpls();renderList()}
+function edPinta(){document.body.classList.toggle("edita",!!ED);$("#edf").hidden=!ED;if(ED)$("#edq").textContent="Editando "+ED.nome+", "+dbr(ED.d);$("#finish").textContent=ED?"Salvar":"Finalizar";$("#finish").setAttribute("aria-label",ED?"Salvar alterações":"Finalizar treino");$("#yes").textContent=ED?"Salvar alterações":"Sim, finalizar";$("#cnota").textContent=ED?"Desmarque o que você não fez nesse dia.":"Desmarque o que você não fez hoje."}
+function edSalva(){const {d,t,nome}=ED;S.log.filter(e=>e.date===d&&(e.tpl||"")===t&&!U.list.includes(e.ex)).forEach(dropEntry);S.log=S.log.filter(e=>!(e.date===d&&(e.tpl||"")===t&&!U.list.includes(e.ex)));
+  S.fin=S.fin||{};const n=S.log.filter(e=>e.date===d&&(e.tpl||"")===t).length;if(n)S.fin[d]={tpl:(S.fin[d]&&S.fin[d].tpl)||t,n};
+  edSai();renderHist();document.querySelector("nav [data-tab=hist]").click();const c=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===d+"|"+t);if(c){if(!c.classList.contains("dopen"))c.querySelector(".dh").click();c.scrollIntoView({block:"center"})}toast(nome+" de "+dbr(d)+" atualizado")}
+$("#edx").addEventListener("click",()=>{const mex=S.draft&&S.draft[dk()]&&Object.keys(S.draft[dk()]).length||ED&&(ED.fMud||ED.uMud),sai=()=>{edSai();document.querySelector("nav [data-tab=hist]").click()};if(mex)askConfirm("Descartar as alterações?","O treino volta a ficar como estava.","Descartar",sai);else sai()});
 function tplAdd(x){const t=U.tpl;if(!TPL[t].includes(x))tplSet(t,[...TPL[t],x]);if(!U.list.includes(x)){const r=grank(x);let at=0;U.list.forEach((y,i)=>{if(grank(y)<=r)at=i+1});if(GRP[x]==="Perna"){const pr=prank(x);let a=-1,d=-1;U.list.forEach((y,i)=>{if(GRP[y]!=="Perna")return;if(prank(y)<=pr)a=i+1;else if(d<0)d=i});if(a>=0)at=a;else if(d>=0)at=d}const nl=[...U.list];nl.splice(at,0,x);U.list=nl;S.order=S.order||{};S.order[t]=[...nl]}touchTpl()}
 function tplDrop(x){const t=U.tpl;S.removed=S.removed.filter(y=>y!==x);if(!S.custom.some(c=>c.name===x)&&!Object.values(EX).some(l=>l.includes(x)))S.custom.push({name:x,group:GRP[x]||"Outros"});tplSet(t,TPL[t].filter(y=>y!==x));if(S.order&&S.order[t])S.order[t]=S.order[t].filter(y=>y!==x);U.list=U.list.filter(y=>y!==x);touchTpl()}
 function renderEd(){const g=catalog();$("#ed-list").innerHTML=Object.keys(g).map(k=>`<div class="pk">${esc(k)}</div>`+g[k].map(x=>`<div class="erow" data-ex="${esc(x)}"><span class="en">${esc(x)}</span><span class="eb"><button class="ebtn n" data-e="${esc(x)}" aria-label="Editar ${esc(x)}">Editar</button><button class="ebtn" data-d="${esc(x)}" aria-label="Excluir ${esc(x)}">Excluir</button></span></div>`).join("")).join("")}
@@ -1077,7 +1099,7 @@ $("#list").addEventListener("click",e=>{
 });
 $("#hist").addEventListener("click",e=>{
   const del=e.target.closest("[data-del]"),dd=e.target.closest("[data-delday]"),ed=e.target.closest("[data-edit]");
-  if(ed){const d=ed.dataset.d;if(d!==today()){toast("O treino só pode ser alterado no mesmo dia");renderHist();return}
+  if(ed){const d=ed.dataset.d;if(d!==today()){edAbre(d,ed.dataset.t,ed.closest(".dayc").querySelector(".dtt b").textContent);return}if(ED)edSai();
     let t=ed.dataset.t;if(!TPL[t])t=(S.fin&&S.fin[d]&&S.fin[d].tpl)||U.tpl;if(!TPL[t])t=U.tpl;
     U.date=d;$("#date").value=dbr(d);U.tpl=t;U.list=ordered(t,TPL[t]);renderTpls();renderList();
     document.querySelector("nav [data-tab=treino]").click();window.scrollTo(0,0);toast("Altere o "+t+" de hoje e finalize de novo");return}
