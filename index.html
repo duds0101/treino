@@ -560,6 +560,10 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 .io[aria-pressed=true]:not([data-f=Bulking]):not([data-f=Cutting]) .w{color:var(--forte)}
 .io[aria-pressed=true]:is([data-f=Bulking],[data-f=Cutting]) .w{text-decoration-color:var(--limao)}
 #h-t[aria-current] svg{transform:rotate(180deg)}
+/* aba Dados enxuta */
+#sync{margin-top:14px;font-size:var(--ui);color:var(--segunda)}#sync[data-st=off]::before{display:none}
+#v-dados .bar[hidden],#v-dados #shst[hidden],#adv[hidden]{display:none}
+#v-dados>.zone{margin-top:36px}
 /* acabamento: título em pergunta, blocos na segunda linha, lista ancorada */
 .cab2{gap:6px}#h-t{z-index:2}
 #h-t.falta .w{font-size:26px;line-height:44px}
@@ -620,10 +624,11 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 </section>
 <section id="v-dados" hidden>
   <h1>Dados</h1>
-  <p class="note" id="sync">Salvo neste aparelho.</p>
-  <p class="note" id="shst"></p>
-  <div class="bar"><button class="btn" id="b-send">Enviar para a planilha</button><button class="btn" id="b-sheet">Abrir planilha</button></div>
-  <details class="adv" id="adv"><summary>Avançado</summary>
+  <p class="note" id="sync">Treinos salvos só neste aparelho.</p>
+  <p class="note" id="shst" hidden></p>
+  <div class="bar" id="plan" hidden><button class="btn" id="b-send">Enviar para a planilha</button><button class="btn" id="b-sheet">Abrir planilha</button></div>
+  <div class="bar"><button class="btn" id="b-csv">Exportar planilha</button></div>
+  <details class="adv" id="adv" hidden><summary>Avançado</summary>
     <h3 class="shs">Envio para a planilha</h3>
     <p class="note">Cole o endereço do script do Google (termina em /exec) e, se quiser o botão Abrir planilha, o link da planilha.</p>
     <div id="cfg">
@@ -632,10 +637,8 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
       <label class="f">Senha do script<input type="password" id="c-pass" autocomplete="off" placeholder="A mesma senha que você pôs no script"></label>
       <div class="bar"><button class="btn p" id="c-save">Salvar configuração</button><button class="btn" id="b-rest">Restaurar da planilha</button></div>
     </div>
-    <h3 class="shs">Dados deste aparelho</h3>
-    <p class="note">A planilha guarda o seu backup. Para recomeçar do zero, apague os dados deste aparelho.</p>
-    <div class="bar"><button class="btn" id="b-csv">Exportar planilha (.csv)</button></div><div class="zone"><button class="btn" id="b-wipe">Apagar dados do aparelho</button></div>
   </details>
+  <div class="zone"><button class="btn" id="b-wipe">Apagar dados</button></div>
 </section>
 </main>
 <div class="sheet" id="ficha" role="dialog" aria-modal="true" aria-label="Treino, data, fase e unidade"><div class="box">
@@ -1281,7 +1284,7 @@ function applyBackup(d,keep){if(!d||!Array.isArray(d.log))throw 0;
     if(Array.isArray(d.custom))d.custom.forEach(c=>{if(c&&c.name&&c.group&&!S.custom.some(x=>x.name===c.name)){S.custom.push({name:String(c.name),group:String(c.group)});GRP[c.name]=String(c.group)}});
     if(Array.isArray(d.units))d.units.forEach(u=>{if(typeof u==="string"&&u&&!S.units.includes(u))S.units.push(u)});if(typeof d.unit==="string"&&d.unit&&S.units.includes(d.unit)&&!S.unit){S.unit=d.unit;U.unit=d.unit}
     save();renderGym();renderTpls();renderList()}
-$("#b-wipe").addEventListener("click",()=>askConfirm("Apagar os dados deste aparelho?","Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. O que já foi enviado fica na planilha, e você pode restaurar de lá. O endereço do script é mantido.","Apagar",()=>{
+$("#b-wipe").addEventListener("click",()=>askConfirm("Apagar os dados deste aparelho?",S.scriptUrl?"Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. O que já foi enviado fica na planilha, e você pode restaurar de lá. O endereço do script é mantido.":"Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. Isso não pode ser desfeito.","Apagar",()=>{
   const keep={scriptUrl:S.scriptUrl,scriptPass:S.scriptPass,sheetUrl:S.sheetUrl};
   wiping=true;try{localStorage.removeItem(TELA);localStorage.removeItem(PASSO);localStorage.setItem(KEY,JSON.stringify(keep))}catch(_){}
   location.reload()}));
@@ -1294,7 +1297,7 @@ $("#cnext").addEventListener("click",()=>{CM=CM[1]===11?[CM[0]+1,0]:[CM[0],CM[1]
 $("#cgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pickDate(b.dataset.d)});
 $("#chj").addEventListener("click",()=>pickDate(today()));
 $("#cclose").addEventListener("click",()=>{$("#calpop").hidden=true});
-$("#calpop").addEventListener("click",e=>{if(e.target.id==="calpop")e.target.hidden=true});$("#fase").value=S.fase||"Cutting";renderGym();if(!S.scriptUrl&&$("#adv"))$("#adv").open=true;
+$("#calpop").addEventListener("click",e=>{if(e.target.id==="calpop")e.target.hidden=true});$("#fase").value=S.fase||"Cutting";renderGym();
 /* descanso */
 let tEnd=0,tInt=null,AC=null;
 const fmtT=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
@@ -1304,7 +1307,7 @@ function stopRest(){clearInterval(tInt);tInt=null;$("#timer").hidden=true;docume
 function tick(){const left=Math.ceil((tEnd-Date.now())/1000);if(left<=0){$("#tl").textContent="Descanso acabou";clearInterval(tInt);tInt=null;beep();vib([120,80,120]);setTimeout(()=>{if(!tInt)stopRest()},4000);return}$("#tl").textContent=fmtT(left)}
 function startRest(){if(!S.rest)return;unlockAudio();tEnd=Date.now()+S.rest*1000;$("#timer").hidden=false;document.body.classList.add("tm");clearInterval(tInt);tick();tInt=setInterval(tick,250)}
 renderTpls();{const x=telaV&&telaV.x;renderList();if(x)Palco.abre(x)}iniVer();
-setSync("Salvo neste aparelho.");
+setSync("Treinos salvos só neste aparelho.");
 
 /* ===== Reordenar exercícios: segurar e arrastar (com animações) ===== */
 (function(){
@@ -1366,7 +1369,7 @@ const marca=e=>{const r=sRow(e);return JSON.stringify([r.fase,r.carga,r.un,r.uni
 function pendingSheet(){S.sent=S.sent||{};return S.log.filter(e=>{if(e.seed||e.obs==="da planilha"||!S.fin||!S.fin[e.date])return false;const v=S.sent[sk(e)];return !v||(v!==1&&v!==marca(e))})}
 function antesDe(e){return Object.keys(S.renames||{}).filter(k=>S.renames[k]===e.ex&&!S.log.some(x=>x.ex===k&&x.date===e.date&&(x.tpl||"")===(e.tpl||"")))}
 function sRow(e){const r=Array.isArray(e.reps)?e.reps[0]:e.reps;return {date:e.date,fase:e.fase||"",grupo:GRP[e.ex]||"Outro",ex:e.ex,carga:Number(e.carga)||0,un:e.un==="pl"?"placas":"kg",unid:e.unid||"",series:Number(e.series)||3,reps:r===""||r==null?"":Number(r),obs:e.obs||"",tpl:e.tpl||"",hr:e.hr||""}}
-function shStatus(msg){const el=$("#shst");if(!el)return;$("#sync").dataset.st=!S.scriptUrl?"off":(pendingSheet().length?"pend":"ok");$("#b-send").hidden=!S.scriptUrl||!pendingSheet().length;if(msg){el.textContent=msg;return}if(!S.scriptUrl){el.textContent="Envio para a planilha ainda não configurado. Abra Avançado, logo abaixo.";return}const pd=pendingSheet(),n=pd.length;$("#b-send").hidden=!n;if(n&&S.shOld&&pd.every(e=>S.sent[sk(e)])){el.textContent=n+(n===1?" exercício corrigido ainda não chegou":" exercícios corrigidos ainda não chegaram")+" à planilha. Atualize o script do Google e toque em Enviar para a planilha.";return}el.textContent=n?n+(n===1?" exercício":" exercícios")+" de treinos finalizados ainda não "+(n===1?"foi enviado":"foram enviados")+" para a planilha.":"Tudo enviado para a planilha."}
+function shStatus(msg){const el=$("#shst");if(!el)return;el.hidden=$("#plan").hidden=$("#adv").hidden=!S.scriptUrl;$("#sync").dataset.st=!S.scriptUrl?"off":(pendingSheet().length?"pend":"ok");$("#b-send").hidden=!S.scriptUrl||!pendingSheet().length;if(msg){el.textContent=msg;return}if(!S.scriptUrl){el.textContent="Envio para a planilha ainda não configurado. Abra Avançado, logo abaixo.";return}const pd=pendingSheet(),n=pd.length;$("#b-send").hidden=!n;if(n&&S.shOld&&pd.every(e=>S.sent[sk(e)])){el.textContent=n+(n===1?" exercício corrigido ainda não chegou":" exercícios corrigidos ainda não chegaram")+" à planilha. Atualize o script do Google e toque em Enviar para a planilha.";return}el.textContent=n?n+(n===1?" exercício":" exercícios")+" de treinos finalizados ainda não "+(n===1?"foi enviado":"foram enviados")+" para a planilha.":"Tudo enviado para a planilha."}
 async function sendSheet(auto,conferir){
   if(sending)return;
   if(!S.scriptUrl){if(!auto)toast("Configure o envio na aba Dados");shStatus();return}
