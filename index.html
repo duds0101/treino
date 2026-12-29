@@ -564,6 +564,19 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 #sync{margin-top:14px;font-size:var(--ui);color:var(--segunda)}#sync[data-st=off]::before{display:none}
 #v-dados .bar[hidden],#v-dados #shst[hidden],#adv[hidden]{display:none}
 #v-dados>.zone{margin-top:36px}
+/* aba Dados: total em destaque e duas ações */
+#v-dados>.zone{margin-top:26px}
+.total{margin-top:22px;padding:18px 18px 16px;border-radius:var(--canto);background:var(--tom)}
+.total .tn{display:flex;align-items:baseline;gap:9px;font-family:var(--ff);font-weight:700;line-height:.95}
+.total b{font-size:84px;letter-spacing:-.01em}.total .tn span{font-size:26px}
+.total small{display:block;font-size:var(--mi);color:var(--segunda);margin-top:2px}
+.total #sync{margin:10px 0 0;font-size:var(--mi);line-height:1.4;color:var(--segunda)}
+.duas-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acao{display:flex;flex-direction:column;align-items:flex-start;min-height:148px;padding:16px 16px 14px;border:0;border-radius:var(--canto);background:var(--toque);color:var(--tinta);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acao:active{opacity:.7}.acao svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:0 0 auto -2px}
+.acao span{font-family:var(--ff);font-weight:700;font-size:25px;line-height:1;margin-top:18px}.acao small{font-size:13.5px;line-height:1.35;color:var(--segunda);margin-top:6px;min-height:2.7em}
+.acao.vai{background:var(--limao);color:var(--preto)}.acao.vai small{color:inherit}
+#imp{display:none}#askyes:not(.dng){background:var(--limao);color:var(--preto)}
 /* acabamento: título em pergunta, blocos na segunda linha, lista ancorada */
 .cab2{gap:6px}#h-t{z-index:2}
 #h-t.falta .w{font-size:26px;line-height:44px}
@@ -624,11 +637,15 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 </section>
 <section id="v-dados" hidden>
   <h1>Dados</h1>
-  <p class="note" id="sync">Treinos salvos só neste aparelho.</p>
+  <div class="total"><small id="d-d"></small><div class="tn"><b id="d-n">0</b><span id="d-t">treinos</span></div><p id="sync">Salvos só neste aparelho.</p></div>
+  <div class="duas-acoes">
+    <button type="button" class="acao" id="b-csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V3.5M7 8.5l5-5 5 5M4 15v5.5h16V15"/></svg><span>Exportar</span><small id="d-e"></small></button>
+    <button type="button" class="acao" id="b-imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v12M7 10.5l5 5 5-5M4 15v5.5h16V15"/></svg><span>Importar</span><small>Abrir a planilha exportada</small></button>
+  </div>
+  <input type="file" id="imp" tabindex="-1" aria-label="Escolher a planilha exportada">
   <p class="note" id="shst" hidden></p>
   <div class="bar" id="plan" hidden><button class="btn" id="b-send">Enviar para a planilha</button><button class="btn" id="b-sheet">Abrir planilha</button></div>
-  <div class="bar"><button class="btn" id="b-csv">Exportar planilha</button></div>
-  <details class="adv" id="adv" hidden><summary>Avançado</summary>
+    <details class="adv" id="adv" hidden><summary>Avançado</summary>
     <h3 class="shs">Envio para a planilha</h3>
     <p class="note">Cole o endereço do script do Google (termina em /exec) e, se quiser o botão Abrir planilha, o link da planilha.</p>
     <div id="cfg">
@@ -1137,24 +1154,94 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cTroca&&!shOpen)tro
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)iniVer()});
 $("#done").addEventListener("click",e=>{if(e.target.id==="done")e.target.hidden=true});
 /* ===== Editar exercícios e treinos ===== */
-/* ===== Exportar planilha (.csv) ===== */
+/* ===== Planilha (.csv): exportar e importar ===== */
 function csvCell(v){v=v==null?"":String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+/* tudo o que o outro aparelho precisa além do histórico; vai na coluna Ajustes da primeira linha */
+function ajustes(){return JSON.stringify({v:1,tplList:S.tplList||[],removed:S.removed||[],gmap:S.gmap||{},renames:S.renames||{},custom:S.custom||[],units:S.units||[],order:S.order||{},unit:S.unit||"",fase:S.fase||""})}
+const meus=()=>S.log.filter(e=>!isSeed(e)),nTreinos=l=>new Set(l.map(e=>e.date+"|"+(e.tpl||""))).size;
 function csvText(){
-  const head=["Data","Fase","Grupo","Exercício","Carga","Séries","Reps","Observação","Medida","Unidade","Treino","Horário"];
-  const rows=S.log.map((e,i)=>({e,i})).sort((a,b)=>a.e.date===b.e.date?((a.e.hr||"")===(b.e.hr||"")?a.i-b.i:((a.e.hr||"")<(b.e.hr||"")?-1:1)):(a.e.date<b.e.date?-1:1)).map(({e})=>{const r=Array.isArray(e.reps)?e.reps[0]:e.reps;return [dbr(e.date),e.fase||"",GRP[e.ex]||"Outro",e.ex,String(Number(e.carga)||0).replace(".",","),Number(e.series)||3,r===""||r==null?"":Number(r),e.obs||"",e.un==="pl"?"placas":"kg",e.unid||"",e.tpl||"",e.hr||""]});
+  const head=["Data","Fase","Grupo","Exercício","Carga","Séries","Reps","Observação","Medida","Unidade","Treino","Horário","Ajustes do app"];
+  const rows=meus().map((e,i)=>({e,i})).sort((a,b)=>a.e.date===b.e.date?((a.e.hr||"")===(b.e.hr||"")?a.i-b.i:((a.e.hr||"")<(b.e.hr||"")?-1:1)):(a.e.date<b.e.date?-1:1)).map(({e},i)=>{const r=Array.isArray(e.reps)?e.reps[0]:e.reps;return [dbr(e.date),e.fase||"",GRP[e.ex]||"Outro",e.ex,e.carga==null?"":String(Number(e.carga)||0).replace(".",","),Number(e.series)||3,r===""||r==null?"":Number(r),e.obs||"",e.un==="pl"?"placas":"kg",e.unid||"",e.tpl||"",e.hr||"",i?"":ajustes()]});
   return "\ufeff"+[head].concat(rows).map(r=>r.map(csvCell).join(";")).join("\r\n")
 }
-$("#b-csv").addEventListener("click",()=>{
-  if(!S.log.length){toast("Nenhum registro para exportar");return}
-  try{const blob=new Blob([csvText()],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="treino-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Planilha exportada")}
-  catch(_){toast("Não foi possível exportar neste navegador")}
+const COPIA=KEY+"_copia";
+async function baixa(nome,txt){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)
+}
+$("#b-csv").addEventListener("click",async()=>{
+  if(!meus().length){toast("Nenhum treino para exportar");return}
+  try{await baixa("treino-"+today()+".csv",csvText());try{localStorage.setItem(COPIA,today())}catch(_){}dadosPinta();toast("Planilha exportada")}
+  catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="host_unavailable"?"Abra no navegador para exportar":"A planilha não foi exportada")}
 });
+function csvLinhas(t){
+  const l1=t.split(/\r?\n/,1)[0],sep=[";",",","\t"].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0],out=[];let l=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"'&&c==="")q=true;else if(x===sep){l.push(c);c=""}else if(x==="\n"){l.push(c);out.push(l);l=[];c=""}else if(x!=="\r")c+=x}
+  if(c!==""||l.length){l.push(c);out.push(l)}
+  return out.filter(l=>l.some(c=>c.trim()!==""))
+}
+function csvData(v){let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v),a;if(m)a=[+m[3],+m[2],+m[1]];else if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v)))a=[+m[1],+m[2],+m[3]];else return "";
+  const d=new Date(a[0],a[1]-1,a[2]);if(a[0]<2000||d.getMonth()!==a[1]-1||d.getDate()!==a[2])return "";return a[0]+"-"+String(a[1]).padStart(2,"0")+"-"+String(a[2]).padStart(2,"0")}
+/* lê o arquivo sem mudar nada no app; devolve os registros, os ajustes e as linhas que não deu para ler */
+function csvLe(t){
+  const L=csvLinhas(t.replace(/^\ufeff/,"")),h=(L.shift()||[]).map(slug),col=n=>h.indexOf(n);
+  if(["data","exercicio","carga"].some(n=>col(n)<0))throw 0;
+  const FA=[...$("#fase").options].map(o=>o.text),n1=v=>{v=v.trim();if(!v)return null;if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");const n=Number(v);return isFinite(n)&&n>=0?n:NaN};
+  let cfg=null,ruins=0;const log=[],grupo={};
+  L.forEach(l=>{const g=(n,m)=>{let v=(col(n)<0?"":l[col(n)]||"").trim();if(/^'[=+\-@]/.test(v))v=v.slice(1);return v.slice(0,m||60)};
+    const aj=g("ajustes-do-app",1e6);if(aj&&!cfg)try{const c=JSON.parse(aj);if(c&&typeof c==="object"&&!Array.isArray(c))cfg=c}catch(_){}
+    const date=csvData(g("data")),ex=g("exercicio"),carga=n1(g("carga")),series=n1(g("series")),reps=n1(g("reps"));
+    if(!date||!ex||[carga,series,reps].some(Number.isNaN)){ruins++;return}
+    let fase=g("fase");if(fase==="Construção")fase="Bulking";const e={date,fase:FA.includes(fase)?fase:"",ex,carga,series:series||3,reps,obs:g("observacao",300)};
+    if(/^placa/i.test(g("medida")))e.un="pl";const u=g("unidade"),tp=g("treino"),hr=/^(\d{1,2}):(\d{2})/.exec(g("horario"));if(u)e.unid=u;if(tp)e.tpl=tp;if(hr)e.hr=hr[1].padStart(2,"0")+":"+hr[2];
+    if(g("grupo"))grupo[ex]=g("grupo");log.push(e)});
+  if(!log.length)throw 0;return {log,cfg,ruins,grupo}
+}
+/* só o que falta aqui: o que já existe neste aparelho nunca é trocado */
+function impNovos(d){const R=Object.assign({},d.cfg&&d.cfg.renames,S.renames),at=x=>{for(let i=0;i<20&&typeof R[x]==="string"&&Object.hasOwn(R,x);i++)x=R[x];return x},tem=new Set(),hr=new Set();
+  const k=e=>e.date+"|"+e.ex+"|"+(e.tpl||""),kh=e=>e.date+"|"+e.ex+"|"+e.hr;meus().forEach(e=>{tem.add(k(e));if(e.hr)hr.add(kh(e))});
+  return d.log.map(e=>Object.assign({},e,{ex:at(e.ex)})).filter(e=>{if(tem.has(k(e))||(e.hr&&hr.has(kh(e))))return false;tem.add(k(e));return true})}
+function importa(d,novos){
+  const vazio=!meus().length,c=d.cfg||{},obj=x=>x&&typeof x==="object"&&!Array.isArray(x),str=x=>typeof x==="string"&&x;
+  /* aparelho novo, ou onde os treinos nunca foram editados, recebe os ajustes do outro; aparelho já arrumado mantém os seus */
+  const ajusta=vazio||!S.tplAt;
+  if(ajusta){
+    const tl=(Array.isArray(c.tplList)?c.tplList:[]).filter(t=>t&&str(t.name)&&Array.isArray(t.ex)).map(t=>({name:t.name,ex:t.ex.filter(str)}));
+    if(tl.length){S.tplList=tl;S.removed=(Array.isArray(c.removed)?c.removed:[]).filter(str)}
+    if(obj(c.gmap))for(const n in c.gmap)if(str(c.gmap[n]))GRP[n]=S.gmap[n]=c.gmap[n];
+    if(obj(c.renames))for(const n in c.renames)if(str(c.renames[n]))S.renames[n]=c.renames[n];
+    if(obj(c.order)){S.order={};for(const n in c.order)if(Array.isArray(c.order[n]))S.order[n]=c.order[n].filter(str)}
+    if(!vazio);else if(FASES().includes(c.fase))S.fase=c.fase;else{const u=novos.slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(u&&u.fase)S.fase=u.fase}$("#fase").value=S.fase}
+  (Array.isArray(c.custom)?c.custom:[]).forEach(x=>{if(x&&str(x.name)&&str(x.group)&&!GRP[x.name]){S.custom.push({name:x.name,group:x.group});GRP[x.name]=x.group}});
+  novos.forEach(e=>{if(!GRP[e.ex]){const g=d.grupo[e.ex]||"Outro";S.custom.push({name:e.ex,group:g});GRP[e.ex]=g}});
+  /* treino que aparece no histórico e não existe aqui: recria com os exercícios da última vez */
+  const semCfg=ajusta&&!(Array.isArray(c.tplList)&&c.tplList.length);
+  [...new Set(novos.map(e=>e.tpl).filter(Boolean))].forEach(t=>{const T=S.tplList.find(x=>x.name===t);if(ajusta?!semCfg:T)return;const m=novos.filter(e=>e.tpl===t),dt=m.map(e=>e.date).sort().pop(),ex=m.filter(e=>e.date===dt).map(e=>e.ex);if(T){ex.forEach(x=>{if(t!=="Livre"&&!T.ex.includes(x))T.ex.push(x)})}else S.tplList.push({name:t,ex})});
+  const us=ajusta&&Array.isArray(c.units)?c.units.filter(str):[...new Set(novos.map(e=>e.unid).filter(Boolean))];us.forEach(u=>{if(!S.units.includes(u))S.units.push(u)});if(vazio&&str(c.unit)&&S.units.includes(c.unit))U.unit=S.unit=c.unit;S.unitsAt=S.tplAt=Date.now();
+  S.fin=S.fin||{};novos.forEach(e=>{S.log.push(e);pushEntry(e)});
+  novos.forEach(e=>{const n=S.log.filter(x=>x.date===e.date).length;S.fin[e.date]={tpl:(S.fin[e.date]&&S.fin[e.date].tpl)||e.tpl||"",n}});
+  syncTpl();if(!TPL[U.tpl])U.tpl=tplNames()[0];U.list=ordered(U.tpl,TPL[U.tpl]);
+  save();renderGym();renderTpls();renderList();opsVolta();shStatus();dadosPinta()
+}
+const FASES=()=>[...$("#fase").options].map(o=>o.text),plTreino=n=>n+(n===1?" treino":" treinos");
+$("#b-imp").addEventListener("click",()=>{if(ED){toast("Salve ou cancele a edição do treino primeiro");return}$("#imp").value="";$("#imp").click()});
+$("#imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  let d;try{if(f.size>8e6)throw 0;const b=await f.arrayBuffer();let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(_){t=new TextDecoder("windows-1252").decode(b)}d=csvLe(t)}catch(_){aviso("Não é a planilha do app","Escolha o arquivo .csv que o app criou em Exportar. O nome começa com “treino-”.");return}
+  const n=impNovos(d);if(!n.length){aviso("Nada novo para importar","Os treinos desta planilha já estão neste aparelho.");return}
+  const ds=n.map(x=>x.date).sort(),a=dbr(ds[0]),z=dbr(ds[ds.length-1]);
+  askConfirm("Importar "+plTreino(nTreinos(n))+"?",(a===z?"Do dia "+a+".":"De "+a+" a "+z+".")+(meus().length?" O que já está neste aparelho continua igual.":"")+(d.ruins?" "+d.ruins+(d.ruins===1?" linha não pôde ser lida e ficará":" linhas não puderam ser lidas e ficarão")+" de fora.":""),"Importar",()=>{importa(d,n);toast(plTreino(nTreinos(n))+(nTreinos(n)===1?" importado":" importados"))})});
+/* mesma janela de confirmação, só com o botão de fechar */
+function aviso(t,m){askConfirm(t,m,"Importar",()=>{});$("#askyes").hidden=true;$("#askno").textContent="Entendi"}
+function dadosPinta(){const l=meus(),n=nTreinos(l),d=l.map(e=>e.date).sort()[0];$("#d-n").textContent=n;$("#d-t").textContent=n===1?"treino":"treinos";$("#d-d").textContent=d?"Desde "+dbr(d):"";$("#d-d").hidden=!d;
+  let c="";try{c=localStorage.getItem(COPIA)||""}catch(_){}$("#d-e").textContent=/^\d{4}-\d\d-\d\d$/.test(c)?"Última vez em "+dbr(c):"Planilha com todo o histórico";$("#b-imp").classList.toggle("vai",!n)}
+document.querySelector("nav [data-tab=dados]").addEventListener("click",dadosPinta);
 
 const reduceM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 function shrink(el,done){let d=false;const fin=()=>{if(!d){d=true;done()}};if(reduceM()){fin();return}const cs=getComputedStyle(el),h=el.getBoundingClientRect().height;el.style.overflow="hidden";const an=el.animate([{height:h+"px",opacity:1,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,borderTopWidth:cs.borderTopWidth,borderBottomWidth:cs.borderBottomWidth},{height:"0px",opacity:0,marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px",borderTopWidth:"0px",borderBottomWidth:"0px"}],{duration:220,easing:"ease",fill:"forwards"});an.onfinish=fin;an.oncancel=fin;setTimeout(fin,450)}
 function grow(el){if(reduceM())return;const cs=getComputedStyle(el),h=el.getBoundingClientRect().height;el.style.overflow="hidden";const an=el.animate([{height:"0px",opacity:0,marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px",borderTopWidth:"0px",borderBottomWidth:"0px"},{height:h+"px",opacity:1,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,borderTopWidth:cs.borderTopWidth,borderBottomWidth:cs.borderBottomWidth}],{duration:260,easing:"ease"});an.onfinish=an.oncancel=()=>{el.style.overflow=""}}
 let askFn=null;
-let askNao=null;function askConfirm(title,msg,ok,fn){askNao=null;$("#askno").textContent="Voltar";$("#asktitle").textContent=title;$("#askmsg").textContent=msg;$("#askyes").textContent=ok;$("#askyes").classList.toggle("dng",ok!=="Restaurar");askFn=fn;$("#ask").hidden=false;$("#askno").focus()}
+let askNao=null;function askConfirm(title,msg,ok,fn){askNao=null;$("#askno").textContent="Voltar";$("#asktitle").textContent=title;$("#askmsg").textContent=msg;$("#askyes").hidden=false;$("#askyes").textContent=ok;$("#askyes").classList.toggle("dng",ok!=="Restaurar"&&ok!=="Importar");askFn=fn;$("#ask").hidden=false;$("#askno").focus()}
 function askClose(){$("#ask").hidden=true;askFn=null}
 $("#askno").addEventListener("click",()=>{const f=askNao;askNao=null;askClose();if(f)f()});
 $("#ask").addEventListener("click",e=>{if(e.target.id==="ask")askClose()});
@@ -1286,7 +1373,7 @@ function applyBackup(d,keep){if(!d||!Array.isArray(d.log))throw 0;
     save();renderGym();renderTpls();renderList()}
 $("#b-wipe").addEventListener("click",()=>askConfirm("Apagar os dados deste aparelho?",S.scriptUrl?"Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. O que já foi enviado fica na planilha, e você pode restaurar de lá. O endereço do script é mantido.":"Treinos finalizados, cargas, treinos, exercícios e unidades serão apagados deste aparelho. Isso não pode ser desfeito.","Apagar",()=>{
   const keep={scriptUrl:S.scriptUrl,scriptPass:S.scriptPass,sheetUrl:S.sheetUrl};
-  wiping=true;try{localStorage.removeItem(TELA);localStorage.removeItem(PASSO);localStorage.setItem(KEY,JSON.stringify(keep))}catch(_){}
+  wiping=true;try{localStorage.removeItem(TELA);localStorage.removeItem(PASSO);localStorage.removeItem(COPIA);localStorage.setItem(KEY,JSON.stringify(keep))}catch(_){}
   location.reload()}));
 $("#date").value=dbr(U.date);const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];let CM=[0,0];
 function drawCal(){const y=CM[0],m=CM[1];$("#ctitle").textContent=MES[m][0].toUpperCase()+MES[m].slice(1)+" de "+y;const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let h="DSTQQSS".split("").map(x=>`<span>${x}</span>`).join("")+"<span></span>".repeat(f);for(let d=1;d<=n;d++){const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");h+=`<button data-d="${iso}" aria-pressed="${iso===U.date}" class="${iso===today()?"td":""}">${d}</button>`}$("#cgrid").innerHTML=h}
@@ -1307,7 +1394,7 @@ function stopRest(){clearInterval(tInt);tInt=null;$("#timer").hidden=true;docume
 function tick(){const left=Math.ceil((tEnd-Date.now())/1000);if(left<=0){$("#tl").textContent="Descanso acabou";clearInterval(tInt);tInt=null;beep();vib([120,80,120]);setTimeout(()=>{if(!tInt)stopRest()},4000);return}$("#tl").textContent=fmtT(left)}
 function startRest(){if(!S.rest)return;unlockAudio();tEnd=Date.now()+S.rest*1000;$("#timer").hidden=false;document.body.classList.add("tm");clearInterval(tInt);tick();tInt=setInterval(tick,250)}
 renderTpls();{const x=telaV&&telaV.x;renderList();if(x)Palco.abre(x)}iniVer();
-setSync("Treinos salvos só neste aparelho.");
+setSync("Salvos só neste aparelho.");
 
 /* ===== Reordenar exercícios: segurar e arrastar (com animações) ===== */
 (function(){
