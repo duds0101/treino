@@ -1205,9 +1205,32 @@ const COPIA=KEY+"_copia";
 async function baixa(nome,arq){
   const a=document.createElement("a");a.href=URL.createObjectURL(arq);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)
 }
+/* sempre o mesmo arquivo: na primeira vez a pessoa escolhe onde salvar; depois o app grava por cima dele.
+   Onde o navegador não permite isso, baixa como sempre. */
+const Arq=(()=>{let h=null;const db=(modo,fn)=>new Promise((ok,no)=>{const q=indexedDB.open(KEY+"_arquivo",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction("a",modo),x=fn(t.objectStore("a"));t.oncomplete=()=>{q.result.close();ok(x.result)};t.onerror=t.onabort=()=>{q.result.close();no(t.error)}}});
+  const pode=()=>{try{return "showSaveFilePicker" in window&&window.self===window.top}catch(_){return false}};
+  if(pode())db("readonly",a=>a.get("h")).then(v=>{if(!h)h=v||null}).catch(()=>{});
+  return {pode,get:()=>h,set:async v=>{h=v;try{await db("readwrite",a=>v?a.put(v,"h"):a.delete("h"))}catch(_){}}}})();
+function exportou(m){try{localStorage.setItem(COPIA,today())}catch(_){}dadosPinta();toast(m)}
+async function grava(h,b){const w=await h.createWritable();try{await w.write(b);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}if((await h.getFile()).size!==b.size)throw new Error("incompleto")}
+/* devolve o aviso a mostrar, ou "" se a pessoa desistiu ou se ficou esperando a resposta dela */
+async function exporta(b,sim){
+  if(!Arq.pode()){await baixa("App Treino.xlsx",b);return "Planilha exportada"}
+  const h=Arq.get();
+  if(h)try{
+    let q=await h.queryPermission({mode:"readwrite"});if(q!=="granted")q=await h.requestPermission({mode:"readwrite"});if(q!=="granted")return "";
+    const f=await h.getFile();
+    /* o arquivo guarda algo que não está aqui? então pergunta antes de trocar */
+    if(!sim&&f.size){let falta=0;try{const l=await xlsxLe(await f.arrayBuffer());falta=nTreinos(impNovos(linhasLe(l.L,l.aj)))}catch(_){}
+      if(falta){askConfirm("Substituir a planilha?","O arquivo tem "+plTreino(falta)+" que não "+(falta===1?"está":"estão")+" neste aparelho. Para trazer de volta, use Importar antes.","Substituir",()=>{exporta(planilha(),true).then(m=>{if(m)exportou(m)}).catch(()=>toast("A planilha não foi exportada"))});return ""}}
+    await grava(h,b);return "Planilha atualizada"
+  }catch(e){if(!e||e.name!=="NotFoundError")throw e;await Arq.set(null)}
+  let n;try{n=await window.showSaveFilePicker({suggestedName:"App Treino.xlsx",types:[{description:"Planilha",accept:{[XLSX]:[".xlsx"]}}]})}catch(e){if(e&&e.name==="AbortError")return "";await baixa("App Treino.xlsx",b);return "Planilha exportada"}
+  await grava(n,b);await Arq.set(n);return "Planilha salva"
+}
 $("#b-csv").addEventListener("click",async()=>{
   if(!meus().length){toast("Nenhum treino para exportar");return}
-  try{await baixa("treino-"+today()+".xlsx",planilha());try{localStorage.setItem(COPIA,today())}catch(_){}dadosPinta();toast("Planilha exportada")}
+  try{const f=await exporta(planilha());if(f)exportou(f)}
   catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="host_unavailable"?"Abra no navegador para exportar":"A planilha não foi exportada")}
 });
 /* planilhas antigas em .csv: utf-8, windows-1252, ou salvas pelo Google com os acentos trocados */
@@ -1268,7 +1291,7 @@ function importa(d,novos){
 const FASES=()=>[...$("#fase").options].map(o=>o.text),plTreino=n=>n+(n===1?" treino":" treinos");
 $("#b-imp").addEventListener("click",()=>{if(ED){toast("Salve ou cancele a edição do treino primeiro");return}$("#imp").value="";$("#imp").click()});
 $("#imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
-  let d;try{if(f.size>8e6)throw 0;const b=await f.arrayBuffer();const x=new Uint8Array(b,0,Math.min(2,b.byteLength));if(x[0]===80&&x[1]===75){const p=await xlsxLe(b);d=linhasLe(p.L,p.aj)}else d=linhasLe(csvLinhas(csvTexto(b)))}catch(_){aviso("Não é a planilha do app","Escolha o arquivo que o app criou em Exportar. O nome começa com “treino-”.");return}
+  let d;try{if(f.size>8e6)throw 0;const b=await f.arrayBuffer();const x=new Uint8Array(b,0,Math.min(2,b.byteLength));if(x[0]===80&&x[1]===75){const p=await xlsxLe(b);d=linhasLe(p.L,p.aj)}else d=linhasLe(csvLinhas(csvTexto(b)))}catch(_){aviso("Não é a planilha do app","Escolha o arquivo que o app criou em Exportar. O nome é “App Treino”.");return}
   const n=impNovos(d);if(!n.length){aviso("Nada novo para importar","Os treinos desta planilha já estão neste aparelho.");return}
   const ds=n.map(x=>x.date).sort(),a=dbr(ds[0]),z=dbr(ds[ds.length-1]);
   askConfirm("Importar "+plTreino(nTreinos(n))+"?",(a===z?"Do dia "+a+".":"De "+a+" a "+z+".")+(meus().length?" O que já está neste aparelho continua igual.":"")+(d.ruins?" "+d.ruins+(d.ruins===1?" linha não pôde ser lida e ficará":" linhas não puderam ser lidas e ficarão")+" de fora.":""),"Importar",()=>{importa(d,n);toast(plTreino(nTreinos(n))+(nTreinos(n)===1?" importado":" importados"))})});
