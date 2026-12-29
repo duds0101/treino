@@ -1153,25 +1153,67 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cTroca&&!shOpen)tro
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)iniVer()});
 $("#done").addEventListener("click",e=>{if(e.target.id==="done")e.target.hidden=true});
 /* ===== Editar exercícios e treinos ===== */
-/* ===== Planilha (.csv): exportar e importar ===== */
-function csvCell(v){v=v==null?"":String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-/* tudo o que o outro aparelho precisa além do histórico; vai na coluna Ajustes da primeira linha */
+/* ===== Planilha (.xlsx): exportar e importar =====
+   xlsx e não csv: o Google Planilhas do celular lê o csv com os acentos trocados e "17,5" como texto */
+/* tudo o que o outro aparelho precisa além do histórico; vai em uma aba oculta da planilha */
 function ajustes(){return JSON.stringify({v:1,tplList:S.tplList||[],removed:S.removed||[],gmap:S.gmap||{},renames:S.renames||{},custom:S.custom||[],units:S.units||[],order:S.order||{},unit:S.unit||"",fase:S.fase||""})}
 const meus=()=>S.log.filter(e=>!isSeed(e)),nTreinos=l=>new Set(l.map(e=>e.date+"|"+(e.tpl||""))).size;
-function csvText(){
-  const head=["Data","Fase","Grupo","Exercício","Carga","Séries","Reps","Observação","Medida","Unidade","Treino","Horário","Ajustes do app"];
-  const rows=meus().map((e,i)=>({e,i})).sort((a,b)=>a.e.date===b.e.date?((a.e.hr||"")===(b.e.hr||"")?a.i-b.i:((a.e.hr||"")<(b.e.hr||"")?-1:1)):(a.e.date<b.e.date?-1:1)).map(({e},i)=>{const r=Array.isArray(e.reps)?e.reps[0]:e.reps;return [dbr(e.date),e.fase||"",GRP[e.ex]||"Outro",e.ex,e.carga==null?"":String(Number(e.carga)||0).replace(".",","),Number(e.series)||3,r===""||r==null?"":Number(r),e.obs||"",e.un==="pl"?"placas":"kg",e.unid||"",e.tpl||"",e.hr||"",i?"":ajustes()]});
-  return "\ufeff"+[head].concat(rows).map(r=>r.map(csvCell).join(";")).join("\r\n")
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return b=>{let c=-1;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0}})();
+function zipFaz(arqs){const te=new TextEncoder(),pt=[],cen=[];let pos=0;
+  const cab=(sig,n,b,crc,extra)=>{const h=new DataView(new ArrayBuffer(sig===0x04034b50?30:46));let o=0;const w2=v=>{h.setUint16(o,v,true);o+=2},w4=v=>{h.setUint32(o,v,true);o+=4};w4(sig);if(extra!=null)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x21);w4(crc);w4(b.length);w4(b.length);w2(n.length);w2(0);if(extra!=null){w2(0);w2(0);w2(0);w4(0);w4(extra)}return new Uint8Array(h.buffer)};
+  for(const [nome,txt] of arqs){const n=te.encode(nome),b=te.encode(txt),crc=CRC(b);pt.push(cab(0x04034b50,n,b,crc),n,b);cen.push(cab(0x02014b50,n,b,crc,pos),n);pos+=30+n.length+b.length}
+  const tam=cen.reduce((a,x)=>a+x.length,0),f=new DataView(new ArrayBuffer(22));f.setUint32(0,0x06054b50,true);f.setUint16(8,arqs.length,true);f.setUint16(10,arqs.length,true);f.setUint32(12,tam,true);f.setUint32(16,pos,true);
+  return new Blob([...pt,...cen,new Uint8Array(f.buffer)],{type:XLSX})}
+const XLSX="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const diaN=iso=>Math.round(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8))/864e5)+25569;
+function planilha(){
+  const COL=[["Data",12],["Horário",9],["Treino",15],["Exercício",32],["Grupo",11],["Carga",8],["Medida",9],["Séries",8],["Reps",7],["Fase",13],["Unidade",22],["Observação",34]];
+  const xs=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\r/g,""),ss=[],si=new Map();let usos=0;
+  const L=i=>String.fromCharCode(65+i),tx=(ref,v,st)=>{v=String(v);if(!v)return `<c r="${ref}" s="${st}"/>`;usos++;if(!si.has(v)){si.set(v,ss.length);ss.push(v)}return `<c r="${ref}" s="${st}" t="s"><v>${si.get(v)}</v></c>`},nu=(ref,v,st)=>v===""||v==null||!isFinite(v)?`<c r="${ref}" s="${st}"/>`:`<c r="${ref}" s="${st}"><v>${Number(v)}</v></c>`;
+  /* o mesmo treino fica junto; treinos vizinhos alternam o fundo */
+  const reg=meus().map((e,i)=>({e,i})).sort((a,b)=>a.e.date<b.e.date?-1:a.e.date>b.e.date?1:(a.e.hr||"")<(b.e.hr||"")?-1:(a.e.hr||"")>(b.e.hr||"")?1:(a.e.tpl||"")<(b.e.tpl||"")?-1:(a.e.tpl||"")>(b.e.tpl||"")?1:a.i-b.i);
+  let ant="",f=1;const linhas=reg.map(({e},i)=>{const n=i+2,k=e.date+"|"+(e.tpl||"");if(k!==ant){ant=k;f=1-f}const st=1+f*4,R=c=>L(c)+n,h=/^(\d{1,2}):(\d{2})$/.exec(e.hr||""),rp=repsOf(e);
+    return `<row r="${n}">`+nu(R(0),diaN(e.date),st+1)+nu(R(1),h?(+h[1]*60+ +h[2])/1440:"",st+2)+tx(R(2),e.tpl||"",st)+tx(R(3),e.ex,st)+tx(R(4),GRP[e.ex]||"Outro",st)+nu(R(5),e.carga,st+3)+tx(R(6),e.un==="pl"?"placas":"kg",st)+nu(R(7),Number(e.series)||3,st+3)+nu(R(8),rp===""?null:rp,st+3)+tx(R(9),e.fase||"",st)+tx(R(10),e.unid||"",st)+tx(R(11),e.obs||"",st)+"</row>"}).join("");
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/',T='application/vnd.openxmlformats-officedocument.spreadsheetml.',ult=reg.length+1;
+  const folha=X+`<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:L${ult}"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${COL.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join("")}</cols><sheetData><row r="1">${COL.map((c,i)=>tx(L(i)+1,c[0],i===5||i===7||i===8?10:9)).join("")}</row>${linhas}</sheetData><autoFilter ref="A1:L${ult}"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const aj=ajustes().match(/[\s\S]{1,15000}/gu),folha2=X+`<worksheet xmlns="${M}"><sheetData>${aj.map((t,i)=>`<row r="${i+1}">${tx("A"+(i+1),"."+t,0)}</row>`).join("")}</sheetData></worksheet>`;
+  const xf=(num,fill,al)=>`<xf numFmtId="${num}" fontId="0" fillId="${fill}" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1" applyAlignment="1"><alignment vertical="center"${al?` horizontal="${al}"`:""}/></xf>`;
+  const estilo=X+`<styleSheet xmlns="${M}"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEEDE7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF141614"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${[0,2].map(k=>xf(0,k)+xf(164,k,"left")+xf(165,k,"left")+xf(0,k,"right")).join("")}<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return zipFaz([["[Content_Types].xml",X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="${T}sharedStrings+xml"/></Types>`],
+    ["_rels/.rels",X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",X+`<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="Treinos" sheetId="1" r:id="rId1"/><sheet name="Ajustes do app" sheetId="2" state="hidden" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Treinos!$A$1:$L$${ult}</definedName></definedNames></workbook>`],
+    ["xl/_rels/workbook.xml.rels",X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${O}/styles" Target="styles.xml"/><Relationship Id="rId4" Type="${O}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`],
+    ["xl/worksheets/sheet1.xml",folha],["xl/worksheets/sheet2.xml",folha2],["xl/styles.xml",estilo],
+    ["xl/sharedStrings.xml",X+`<sst xmlns="${M}" count="${usos}" uniqueCount="${ss.length}">${ss.map(t=>`<si><t xml:space="preserve">${xs(t)}</t></si>`).join("")}</sst>`]])
+}
+/* abre um .xlsx, também o salvo de novo pelo Google ou pelo Excel: devolve as linhas em texto e os ajustes */
+async function xlsxLe(buf){
+  const u=new Uint8Array(buf),v=new DataView(buf),td=new TextDecoder(),arq={};let f=u.length-22;while(f>=0&&v.getUint32(f,true)!==0x06054b50)f--;if(f<0)throw 0;
+  for(let i=0,o=v.getUint32(f+16,true),n=v.getUint16(f+10,true);i<n;i++){if(v.getUint32(o,true)!==0x02014b50)throw 0;const nl=v.getUint16(o+28,true);arq[td.decode(u.subarray(o+46,o+46+nl))]={m:v.getUint16(o+10,true),t:v.getUint32(o+20,true),g:v.getUint32(o+24,true),p:v.getUint32(o+42,true)};o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
+  const xml=async nome=>{const a=arq[nome];if(!a)return null;if(a.g>6e7)throw 0;const i=a.p+30+v.getUint16(a.p+26,true)+v.getUint16(a.p+28,true);let b=u.subarray(i,i+a.t);if(a.m===8)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());else if(a.m)throw 0;return new DOMParser().parseFromString(td.decode(b),"application/xml")};
+  const tg=(n,k)=>[...n.getElementsByTagNameNS("*",k)],texto=n=>tg(n,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("");
+  const wb=await xml("xl/workbook.xml"),rl=await xml("xl/_rels/workbook.xml.rels"),sst=await xml("xl/sharedStrings.xml");if(!wb||!rl)throw 0;
+  const S0=sst?tg(sst,"si").map(texto):[],alvo={},p0=tg(wb,"workbookPr")[0],d0=p0&&/^(1|true)$/.test(p0.getAttribute("date1904")||"")?1462:0;tg(rl,"Relationship").forEach(x=>{const t=x.getAttribute("Target")||"";alvo[x.getAttribute("Id")]=t[0]==="/"?t.slice(1):"xl/"+t});
+  let L=null,aj="";for(const sh of tg(wb,"sheet")){const id=sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||sh.getAttribute("r:id"),x=await xml(alvo[id]);if(!x)continue;
+    const R=tg(x,"row").map(w=>{const l=[];tg(w,"c").forEach(c=>{const m=/^([A-Z]+)/.exec(c.getAttribute("r")||""),i=m?[...m[1]].reduce((a,q)=>a*26+q.charCodeAt(0)-64,0)-1:l.length,t=c.getAttribute("t"),q=tg(c,"v")[0],val=q?q.textContent:"";if(i<200)l[i]=t==="s"?S0[+val]||"":t==="inlineStr"?texto(c):t==="e"?"":val});return Array.from(l,q=>q||"")});
+    if(slug(sh.getAttribute("name")||"")==="ajustes-do-app")aj=R.map(l=>(l[0]||"").slice(1)).join("");
+    else if(!L){const i=R.findIndex(l=>{const h=l.map(slug);return h.includes("data")&&h.includes("exercicio")});if(i>=0){L=R.slice(i);const h=L[0].map(slug),cd=h.indexOf("data"),ch=h.indexOf("horario");
+      L.forEach((l,k)=>{if(!k)return;const d=l[cd];if(/^\d{5}(\.\d+)?$/.test(d||""))l[cd]=new Date((Math.floor(+d)+d0-25569)*864e5).toISOString().slice(0,10);const q=l[ch];if(ch>=0&&q&&/^[\d.]+(e-?\d+)?$/i.test(q)){const m=Math.round((+q%1)*1440)%1440;l[ch]=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}})}}}
+  if(!L)throw 0;return {L:L.filter(l=>l.some(c=>c.trim()!=="")),aj}
 }
 const COPIA=KEY+"_copia";
-async function baixa(nome,txt){
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)
+async function baixa(nome,arq){
+  const a=document.createElement("a");a.href=URL.createObjectURL(arq);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)
 }
 $("#b-csv").addEventListener("click",async()=>{
   if(!meus().length){toast("Nenhum treino para exportar");return}
-  try{await baixa("treino-"+today()+".csv",csvText());try{localStorage.setItem(COPIA,today())}catch(_){}dadosPinta();toast("Planilha exportada")}
+  try{await baixa("treino-"+today()+".xlsx",planilha());try{localStorage.setItem(COPIA,today())}catch(_){}dadosPinta();toast("Planilha exportada")}
   catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="host_unavailable"?"Abra no navegador para exportar":"A planilha não foi exportada")}
 });
+/* planilhas antigas em .csv: utf-8, windows-1252, ou salvas pelo Google com os acentos trocados */
+function csvTexto(b){let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(_){t=new TextDecoder("windows-1252").decode(b)}
+  if(/ExercÃ/.test(t.slice(0,400))){const w=new TextDecoder("windows-1252"),mp=new Map();for(let i=0;i<256;i++){mp.set(w.decode(new Uint8Array([i])),i);if(!mp.has(String.fromCharCode(i)))mp.set(String.fromCharCode(i),i)}const o=[...t].map(c=>mp.get(c));if(!o.includes(undefined))t=new TextDecoder().decode(new Uint8Array(o))}
+  return t.replace(/^(\ufeff|ï»¿)+/,"")}
 function csvLinhas(t){
   const l1=t.split(/\r?\n/,1)[0],sep=[";",",","\t"].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0],out=[];let l=[],c="",q=false;
   for(let i=0;i<t.length;i++){const x=t[i];
@@ -1183,13 +1225,13 @@ function csvLinhas(t){
 function csvData(v){let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v),a;if(m)a=[+m[3],+m[2],+m[1]];else if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v)))a=[+m[1],+m[2],+m[3]];else return "";
   const d=new Date(a[0],a[1]-1,a[2]);if(a[0]<2000||d.getMonth()!==a[1]-1||d.getDate()!==a[2])return "";return a[0]+"-"+String(a[1]).padStart(2,"0")+"-"+String(a[2]).padStart(2,"0")}
 /* lê o arquivo sem mudar nada no app; devolve os registros, os ajustes e as linhas que não deu para ler */
-function csvLe(t){
-  const L=csvLinhas(t.replace(/^\ufeff/,"")),h=(L.shift()||[]).map(slug),col=n=>h.indexOf(n);
+function linhasLe(L,ajt){
+  const h=(L.shift()||[]).map(slug),col=n=>h.indexOf(n);
   if(["data","exercicio","carga"].some(n=>col(n)<0))throw 0;
   const FA=[...$("#fase").options].map(o=>o.text),n1=v=>{v=v.trim();if(!v)return null;if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");const n=Number(v);return isFinite(n)&&n>=0?n:NaN};
-  let cfg=null,ruins=0;const log=[],grupo={};
+  let cfg=null,ruins=0;const lerAj=t=>{if(t&&!cfg)try{const c=JSON.parse(t);if(c&&typeof c==="object"&&!Array.isArray(c))cfg=c}catch(_){}};lerAj(ajt);const log=[],grupo={};
   L.forEach(l=>{const g=(n,m)=>{let v=(col(n)<0?"":l[col(n)]||"").trim();if(/^'[=+\-@]/.test(v))v=v.slice(1);return v.slice(0,m||60)};
-    const aj=g("ajustes-do-app",1e6);if(aj&&!cfg)try{const c=JSON.parse(aj);if(c&&typeof c==="object"&&!Array.isArray(c))cfg=c}catch(_){}
+    lerAj(g("ajustes-do-app",1e6));
     const date=csvData(g("data")),ex=g("exercicio"),carga=n1(g("carga")),series=n1(g("series")),reps=n1(g("reps"));
     if(!date||!ex||[carga,series,reps].some(Number.isNaN)){ruins++;return}
     let fase=g("fase");if(fase==="Construção")fase="Bulking";const e={date,fase:FA.includes(fase)?fase:"",ex,carga,series:series||3,reps,obs:g("observacao",300)};
@@ -1226,7 +1268,7 @@ function importa(d,novos){
 const FASES=()=>[...$("#fase").options].map(o=>o.text),plTreino=n=>n+(n===1?" treino":" treinos");
 $("#b-imp").addEventListener("click",()=>{if(ED){toast("Salve ou cancele a edição do treino primeiro");return}$("#imp").value="";$("#imp").click()});
 $("#imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
-  let d;try{if(f.size>8e6)throw 0;const b=await f.arrayBuffer();let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(_){t=new TextDecoder("windows-1252").decode(b)}d=csvLe(t)}catch(_){aviso("Não é a planilha do app","Escolha o arquivo .csv que o app criou em Exportar. O nome começa com “treino-”.");return}
+  let d;try{if(f.size>8e6)throw 0;const b=await f.arrayBuffer();const x=new Uint8Array(b,0,Math.min(2,b.byteLength));if(x[0]===80&&x[1]===75){const p=await xlsxLe(b);d=linhasLe(p.L,p.aj)}else d=linhasLe(csvLinhas(csvTexto(b)))}catch(_){aviso("Não é a planilha do app","Escolha o arquivo que o app criou em Exportar. O nome começa com “treino-”.");return}
   const n=impNovos(d);if(!n.length){aviso("Nada novo para importar","Os treinos desta planilha já estão neste aparelho.");return}
   const ds=n.map(x=>x.date).sort(),a=dbr(ds[0]),z=dbr(ds[ds.length-1]);
   askConfirm("Importar "+plTreino(nTreinos(n))+"?",(a===z?"Do dia "+a+".":"De "+a+" a "+z+".")+(meus().length?" O que já está neste aparelho continua igual.":"")+(d.ruins?" "+d.ruins+(d.ruins===1?" linha não pôde ser lida e ficará":" linhas não puderam ser lidas e ficarão")+" de fora.":""),"Importar",()=>{importa(d,n);toast(plTreino(nTreinos(n))+(nTreinos(n)===1?" importado":" importados"))})});
