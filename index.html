@@ -510,6 +510,11 @@ body.edita #salvo,body.edita #tpls,body.edita #edtpl,body.edita #edex,body.edita
 #st-list .erow{gap:6px;position:relative}#st-list .en{flex:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .alca{flex:none;width:44px;height:48px;margin-left:-14px;display:grid;place-items:center;touch-action:none;cursor:grab}.alca svg{fill:none;stroke:var(--segunda);stroke-width:2;stroke-linecap:round}
 .erow.move{z-index:3;margin:0 -12px;padding:0 12px;background:var(--toque);border-radius:var(--canto)}.erow.move .alca{cursor:grabbing}.erow.move .alca svg{stroke:var(--tinta)}
+/* a coluna de séries cresce com o texto, também com letra maior no celular */
+.hrow,.ck span{grid-template-columns:minmax(0,1fr) auto minmax(54px,max-content) minmax(48px,max-content)}
+.dinner:has(.ss) .hrow{grid-template-columns:minmax(0,1fr) auto minmax(54px,max-content) minmax(calc(var(--mi)*3.65),max-content)}
+.card header{grid-template-columns:minmax(0,1fr) auto minmax(56px,max-content) minmax(50px,max-content)}
+@media (max-width:340px){.card header{grid-template-columns:minmax(0,1fr) auto minmax(51px,max-content) minmax(44px,max-content)}}
 </style>
 </head>
 <body data-tab="treino">
@@ -713,7 +718,7 @@ const U={tpl:TPL[S.tpl]?S.tpl:tplNames()[0],date:today(),unit:S.unit||""};const 
 function guardaTela(x){if(wiping||ED)return;try{localStorage.setItem(TELA,JSON.stringify({d:today(),t:U.tpl,x}))}catch(_){}}
 U.list=ordered(U.tpl,TPL[U.tpl]);
 const lastFor=(ex,d)=>{const eu=cur(ex),c=ALL().map((e,i)=>[e,i]).filter(([e])=>e.ex===ex&&(e.date<d||(e.date===d&&d===U.date&&e.tpl&&e.tpl!==U.tpl&&(!eu||(e.hr||"")<(eu.hr||""))))).sort(([a,i],[b,j])=>b.date.localeCompare(a.date)||(b.hr||"").localeCompare(a.hr||"")||j-i).map(x=>x[0]);return (U.unit&&c.find(e=>e.unid===U.unit))||c[0]};
-const fmt=e=>{const p=[];if(e.carga!=null)p.push(kg(e.carga)+(e.un==="pl"?(+e.carga===1?" placa":" placas"):" kg"));const r=repsOf(e);if(r!=null)p.push(e.series?e.series+" × "+r:r+" reps");else if(e.series)p.push(e.series+" séries");return p.join(" · ")||"sem carga"};
+const fmt=e=>{const p=[];if(e.carga!=null)p.push(kg(e.carga)+(e.un==="pl"?(+e.carga===1?" placa":" placas"):" kg"));const r=repsOf(e);if(r!=null)p.push(e.series?e.series+" × "+r:r+" reps");else if(e.series)p.push(e.series+(+e.series===1?" série":" séries"));return p.join(" · ")||"sem carga"};
 const cur=ex=>S.log.find(e=>e.date===U.date&&e.ex===ex&&(e.tpl===U.tpl||!e.tpl));
 
 const repsOf=e=>Array.isArray(e.reps)?(e.reps.length?e.reps[0]:null):(e.reps??null);
@@ -741,7 +746,7 @@ const Palco=(()=>{
   const ler=c=>({k:em(c,".kg").value.trim(),r:em(c,".rp").value.trim(),n:em(c,".sn").dataset.n,pl:em(c,".unit").dataset.un==="pl",o:em(c,".obs").value.trim()});
   const un=(v,pl)=>pl?(num(v)===1?"placa":"placas"):"kg";
   const vCarga=l=>l.carga!=null?kg(l.carga)+" "+un(l.carga,l.un==="pl"):"";
-  const vSr=l=>{const r=repsOf(l);return r!=null?(l.series?l.series+" × "+r:r+" reps"):(l.series?l.series+" séries":"")};
+  const vSr=l=>{const r=repsOf(l);return r!=null?(l.series?l.series+" × "+r:r+" reps"):(l.series?l.series+(+l.series===1?" série":" séries"):"")};
   const quando=l=>dm(l.date)+(l.date.slice(0,4)===U.date.slice(0,4)?"":"/"+l.date.slice(2,4));
 
   /* recuo óptico: o espaço lateral de cada letra ou algarismo na fonte, para a tinta nascer na margem */
@@ -893,7 +898,7 @@ function renderHist(){
   const by={};S.log.forEach((e,i)=>{const k=e.date+"|"+(e.tpl||"");(by[k]=by[k]||{d:e.date,t:e.tpl||"",es:[],i:0}).es.push(e);by[k].i=i});
   const gs=Object.values(by).sort((a,b)=>a.d===b.d?b.i-a.i:(a.d<b.d?1:-1));
   const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],mc={};gs.forEach(g=>{const m=g.d.slice(0,7);mc[m]=(mc[m]||0)+1});let pm="";const ano=today().slice(0,4);
-  const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],ANT=(()=>{const m=new Map(),u=new Map();ALL().map((e,i)=>[e,i]).sort(([a,i],[b,j])=>a.date.localeCompare(b.date)||(a.hr||"").localeCompare(b.hr||"")||i-j).forEach(([e])=>{if(e.carga==null)return;const k=e.ex+"|"+(e.unid||"")+"|"+(e.un==="pl"?"pl":"kg"),a=u.get(k);if(a!=null&&a!==+e.carga)m.set(e,Math.round((e.carga-a)*100)/100);u.set(k,+e.carga)});return m})(),col=e=>{const df=ANT.get(e),r=repsOf(e),pl=e.un==="pl",q=r!=null?(e.series?e.series+" × "+r:r+" reps"):(e.series?e.series+" séries":"");return (e.carga!=null?` <b>${df?`<span class="d">${df>0?"+":"−"}${esc(kg(Math.abs(df)))}</span> `:""}${esc(kg(e.carga))}</b> <small>${pl?(+e.carga===1?"placa":"placas"):"kg"}</small>`:"<b></b><small></small>")+` <i>${esc(q).replace(" × ","<small>×</small>")}</i>`};
+  const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],ANT=(()=>{const m=new Map(),u=new Map();ALL().map((e,i)=>[e,i]).sort(([a,i],[b,j])=>a.date.localeCompare(b.date)||(a.hr||"").localeCompare(b.hr||"")||i-j).forEach(([e])=>{if(e.carga==null)return;const k=e.ex+"|"+(e.unid||"")+"|"+(e.un==="pl"?"pl":"kg"),a=u.get(k);if(a!=null&&a!==+e.carga)m.set(e,Math.round((e.carga-a)*100)/100);u.set(k,+e.carga)});return m})(),col=e=>{const df=ANT.get(e),r=repsOf(e),pl=e.un==="pl",q=r!=null?(e.series?e.series+" × "+r:r+" reps"):(e.series?e.series+(+e.series===1?" série":" séries"):"");return (e.carga!=null?` <b>${df?`<span class="d">${df>0?"+":"−"}${esc(kg(Math.abs(df)))}</span> `:""}${esc(kg(e.carga))}</b> <small>${pl?(+e.carga===1?"placa":"placas"):"kg"}</small>`:"<b></b><small></small>")+` <i${r==null&&q?' class="ss"':""}>${esc(q).replace(" × ","<small>×</small>")}</i>`};
   $("#hist").innerHTML=gs.length?gs.map(g=>{const d=g.d,es=g.es,mk=d.slice(0,7),mh=mk!==pm?`<div class="mh" role="heading" aria-level="2"><span>${MESES[+mk.slice(5,7)-1]}${mk.slice(0,4)===ano?"":" "+mk.slice(0,4)}</span><small>${mc[mk]} ${mc[mk]===1?"treino":"treinos"}</small></div>`:"";pm=mk;const hr=es.map(e=>e.hr).filter(Boolean).sort()[0]||"",fin=S.fin&&S.fin[d],fs=[...new Set(es.map(e=>e.fase).filter(Boolean))],us=[...new Set(es.map(e=>e.unid).filter(Boolean))],tn=g.t||(fin&&fin.tpl)||"Treino",wd=DIAS[new Date(d+"T12:00:00").getDay()];
     return mh+`<section class="dayc" data-f="${esc(fs[0]||"")}" data-k="${esc(d+"|"+g.t)}"><button type="button" class="dh" aria-expanded="false" aria-label="${esc(tn+", "+wd+", "+dbr(d)+(hr?" às "+hr:"")+(fs.length?", "+fs.join(" / "):""))}"><span class="dd"><b>${d.slice(8)}</b></span><span class="dtt"><b>${esc(tn)}</b><small><span class="sem">${wd}</span><span class="cheia">${wd.slice(0,3)}, ${dbr(d)}${hr?` <i class="hora">${hr}</i>`:""}</span></small></span><span class="dr">${esc(fs.join(" / "))}</span><i class="seta" aria-hidden="true"></i></button><div class="dbody"><div class="dinner">${us.length?`<div class="dmeta">${esc(us.join(" / "))}</div>`:""}`+es.map(e=>`<div class="hw"><button type="button" class="hrow"><span class="hn">${esc(e.ex)}${e.obs?`<small>${esc(e.obs)}</small>`:""}</span><span class="hv">${col(e)}</span></button><div class="hact"><button type="button" class="btn" data-del="1" data-d="${esc(d)}" data-t="${esc(g.t)}" data-x="${esc(e.ex)}">Apagar registro</button></div></div>`).join("")+`<div class="dfoot"><button type="button" class="dday ded" data-edit="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Editar treino</button><button type="button" class="dday" data-delday="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Apagar este treino</button></div></div></div></section>`}).join(""):'<p class="empty">Nenhum registro ainda. Finalize um treino na aba Treino.</p>';
   if(od){const s=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===od);if(s){s.classList.add("dopen");s.querySelector(".dh").setAttribute("aria-expanded","true")}}
