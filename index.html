@@ -274,12 +274,6 @@ nav [aria-selected=true]{color:var(--tinta);font-weight:500}
 #done{position:fixed;inset:0;z-index:15;display:flex;justify-content:center;background:var(--papel)}
 #done .box{animation:surge .24s var(--ease) both;background:none;max-height:none;display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(64px + var(--base))}
 #done h3{font-size:var(--nome);letter-spacing:-.022em}#done .last{margin-top:8px;font-size:var(--mi)}
-.vol{margin-top:clamp(40px,7vh,64px)}.rot{margin:0 0 16px;font-size:var(--mi);line-height:1.35;color:var(--segunda)}
-.vn{display:flex;align-items:flex-end;line-height:.72;letter-spacing:-.03em}
-.vn b{font-weight:400;font-size:var(--vc,calc(var(--c)*.91));margin-left:-4px}
-.vn i{font-style:normal;font-size:var(--ui);line-height:15px;letter-spacing:0;color:var(--segunda);margin-left:10px;position:relative}
-.vs{position:absolute;left:0;bottom:calc(.697*var(--vc,calc(var(--c)*.91)) - 18px);font-size:var(--ui);line-height:20px;letter-spacing:0;white-space:nowrap}
-.vref{margin-left:50%;margin-top:8px;font-size:var(--mi);color:var(--segunda);white-space:nowrap}
 #done .act{justify-content:flex-start;margin-top:clamp(48px,10vh,86px)}
 #dok{padding:0 30px}
 
@@ -298,7 +292,7 @@ body[data-tab=treino] #toast{bottom:calc(var(--mesa) + var(--abas) + var(--base)
 @media (max-width:374px){:root{--nome:36px;--sr:30px}}
 @media (max-width:340px){:root{--nome:33px;--sr:28px}}
 @media (max-height:700px){:root{--abas:54px;--mesa:80px}}
-.nome,#v-hist h1,#v-dados h1,.box h2,.box>h3,.shr h2,.pkh h2,#done h3,.num,.num .dig,.sr .v,.sr .dig,.dd b,.dtt b,.vn b,.mh span,.adv summary,.shs,#tpls .chip,.card .m,.hv b,.ck i,#cmsg b,.btn,#finish,.calh b{font-family:var(--ff);font-weight:700;letter-spacing:0}
+.nome,#v-hist h1,#v-dados h1,.box h2,.box>h3,.shr h2,.pkh h2,#done h3,.num,.num .dig,.sr .v,.sr .dig,.dd b,.dtt b,.mh span,.adv summary,.shs,#tpls .chip,.card .m,.hv b,.ck i,#cmsg b,.btn,#finish,.calh b{font-family:var(--ff);font-weight:700;letter-spacing:0}
 .nome,#v-hist h1,#v-dados h1,#done h3{line-height:1}
 .btn{border-radius:var(--canto);font-size:20px;min-height:50px;letter-spacing:.005em}
 #yes,#dok,#c-save{background:var(--limao);color:var(--preto)}
@@ -321,7 +315,7 @@ body[data-tab=treino] #toast{bottom:calc(var(--mesa) + var(--abas) + var(--base)
 .num .dig{top:-.24em;height:1.2em;line-height:1.2em}
 .un{margin-bottom:-5px;font-weight:500}
 .dif{bottom:calc(.7*var(--cn) - 20px);font-size:20px}
-.num.mudou .v,#dvolv{color:var(--forte);background:linear-gradient(var(--faixa),var(--faixa)) 0 100%/100% .16em no-repeat}
+.num.mudou .v,#dlista .sobe b{color:var(--forte);background:linear-gradient(var(--faixa),var(--faixa)) 0 100%/100% .16em no-repeat}
 .dif .muda,.vs .muda,.card .m .d,.sr .muda{font-family:var(--ff);font-weight:700;background:var(--mkb);color:var(--mkf);border-radius:4px;padding:var(--mkp)}
 .linha{height:44px;margin-top:20px;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
 .sr{gap:18px;line-height:32px;letter-spacing:0;color:var(--tinta)}
@@ -362,11 +356,9 @@ nav svg{width:23px;height:23px;stroke-width:1.9}nav [aria-selected=true]{font-we
 .ck input{border-radius:5px;width:22px;height:22px;border-width:2px}.ck input:checked{background:var(--limao);border-color:var(--limao)}.ck input::after{background:var(--preto)}
 #done .box{justify-content:center}
 .selo{display:block;width:64px;height:64px;border-radius:12px;background:var(--limao);position:relative;margin-bottom:26px}
-.selo::after{content:"";position:absolute;inset:16px 14px;background:var(--preto);-webkit-mask:var(--i-ok) center/contain no-repeat;mask:var(--i-ok) center/contain no-repeat}
 #done h3{font-size:64px;line-height:.92;max-width:6em}
-.vn{letter-spacing:0}.vn b{font-size:var(--vc,var(--c));margin-left:0}.vn i{margin-bottom:-4px}.vs{bottom:calc(.7*var(--vc,var(--c)) - 20px);font-size:20px}
-.vref{margin:18px 0 0}#done .act{margin-top:clamp(36px,7vh,64px)}#dok{flex:1;min-height:58px;font-size:23px}
-@media (max-height:700px){#done h3{font-size:50px}.selo{width:52px;height:52px;margin-bottom:18px}.selo::after{inset:13px 11px}}
+#done .act{margin-top:clamp(36px,7vh,64px)}#dok{flex:1;min-height:58px;font-size:23px}
+@media (max-height:700px){#done h3{font-size:50px}.selo{width:52px;height:52px;margin-bottom:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .num.mudou .v{background-position:0 83%}
 #yes{border-radius:var(--canto)!important;font-size:21px}
@@ -375,13 +367,12 @@ nav svg{width:23px;height:23px;stroke-width:1.9}nav [aria-selected=true]{font-we
 /* ajustes da avaliação dos quatro agentes */
 .palco{padding-top:20px}
 .num.mudou .v{background-size:100% .05em;background-position:0 91%}
-#dvolv{background-size:100% .05em;padding-bottom:.1em;margin-bottom:-.1em}
 .card .m .d{background:linear-gradient(var(--faixa),var(--faixa)) 0 100%/100% 4px no-repeat;color:var(--forte);border-radius:0;padding:0 0 2px}
 .num::before{inset:-4px 0 -10px calc(-1*var(--m))}
 #ct{font-family:inherit;font-size:var(--ui)!important;font-weight:500;color:var(--segunda)}
 #cmsg b{font-size:52px;color:var(--tinta);margin:2px 0 6px}
 .ck input:checked{background:var(--tinta);border-color:var(--tinta)}.ck input::after{background:var(--tom)}
-#done h3{font-size:46px;max-width:none}.selo{width:52px;height:52px;border-radius:10px;margin-bottom:20px}.selo::after{inset:13px 11px}
+#done h3{font-size:46px;max-width:none}.selo{width:52px;height:52px;border-radius:10px;margin-bottom:20px}
 @media (max-height:700px){#cmsg b{display:inline;font-size:30px;margin:0}#done h3{font-size:40px}}
 @media (max-width:340px){#done h3{font-size:40px}}
 @media (max-height:560px){body:has(.digita){--abas:0px}body:has(.digita) nav{display:none}body:has(.digita) .palco{min-height:0!important;row-gap:4px;padding-top:4px}}
@@ -390,7 +381,6 @@ nav svg{width:23px;height:23px;stroke-width:1.9}nav [aria-selected=true]{font-we
 /* destaque compacto e barra só com − e + (pedido de 25/12) */
 :root{--cn:78px;--nome:32px;--mesa:66px}
 @media (max-width:340px){:root{--cn:70px;--nome:30px}}
-#done{--c:118px}@media (max-width:374px){#done{--c:104px}}@media (max-width:340px){#done{--c:92px}}
 .palco{min-height:0;padding-top:10px;padding-bottom:10px;row-gap:0}
 .linha{margin-top:8px}.num{margin-top:8px}
 .dif{bottom:calc(.7*var(--cn) - 18px)}
@@ -563,6 +553,16 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 #sync{margin-top:14px;font-size:var(--ui);color:var(--segunda)}#sync[data-st=off]::before{display:none}
 #v-dados .bar[hidden],#v-dados #shst[hidden],#adv[hidden]{display:none}
 #v-dados>.zone{margin-top:36px}
+/* conclusão: o visto se desenha; embaixo, só as cargas que mudaram */
+.selo{flex:none;display:grid;place-items:center;animation:chega .22s var(--ease) backwards}.selo svg{width:30px;height:24px;fill:none;stroke:var(--preto);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.selo path{stroke-dasharray:1 2;animation:traca .32s var(--ease) .16s backwards}@keyframes chega{from{opacity:0;transform:scale(.9)}}@keyframes traca{from{stroke-dashoffset:1.12}}
+#done .box>*{flex-shrink:0}#done .last{font-size:18px}
+#done .vol{flex:0 1 auto;min-height:92px;overflow-y:auto;overscroll-behavior:contain;margin-top:clamp(24px,5vh,44px)}#done .vol[hidden]{display:none}
+.rot{margin:0 0 4px;font-size:var(--mi);line-height:1.35;color:var(--segunda)}#dlista{list-style:none;margin:0;padding:0}
+#dlista li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0}#dlista li+li{border-top:1px solid var(--fio)}
+#dlista .n{min-width:0;font-size:var(--ui);line-height:1.3}#dlista .c{flex:none;font-size:var(--mi);color:var(--segunda);white-space:nowrap}
+#dlista i{font-style:normal;margin-right:10px}#dlista b{font-family:var(--ff);font-weight:700;font-size:26px;line-height:1;color:var(--tinta)}
+#done .box:has(#dvol:not([hidden])){padding-bottom:calc(28px + var(--base))}#done #dvol:not([hidden])+.act{margin-top:28px}
 /* resposta ao toque: o botão cede 3% e volta */
 @media (prefers-reduced-motion:no-preference){.btn,#finish,#t-volta,#openpick,#closepick,.acao,#picker #edex,.io .w{transition:transform .16s var(--ease)}.io .w{transform-origin:0 50%}.btn:active,#finish:active,#t-volta:active,#openpick:active,#closepick:active,.acao:active,#picker #edex:active,.io:active .w{transform:scale(.97);transition-duration:.1s}.btn:disabled{transform:none}}
 /* aba Dados: total em destaque e duas ações */
@@ -706,7 +706,7 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 </div>
 <div id="gymedit" role="dialog" aria-modal="true" aria-labelledby="gmtitle" hidden><div class="box"><h3 id="gmtitle">Renomear unidade</h3><label class="f">Nome<input id="gmname" maxlength="30" autocomplete="off"></label><div class="act"><button class="btn" id="gmno">Voltar</button><button class="btn p" id="gmok">Salvar</button></div></div></div>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="asktitle" hidden><div class="box"><h3 id="asktitle"></h3><div class="last" id="askmsg"></div><div class="act"><button class="btn" id="askno">Voltar</button><button class="btn p" id="askyes">Excluir</button></div></div></div>
-<div id="done" role="dialog" aria-modal="true" aria-labelledby="dtitle" aria-describedby="dmsg dvol" hidden><div class="box"><i class="selo" aria-hidden="true"></i><h3 id="dtitle">Treino concluído</h3><div class="last" id="dmsg"></div><div class="vol" id="dvol" role="group" hidden><p class="rot" aria-hidden="true">Volume</p><div class="vn" aria-hidden="true"><b id="dvolv">0</b><i>kg<span class="vs" id="dvs" hidden><span class="muda"></span></span></i></div><div id="dcomp" aria-hidden="true" hidden><p class="vref" id="dref"></p></div></div><div class="act"><button class="btn p" id="dok">Pronto</button></div></div></div>
+<div id="done" role="dialog" aria-modal="true" aria-labelledby="dtitle" aria-describedby="dmsg dvol" hidden><div class="box"><i class="selo" aria-hidden="true"><svg viewBox="0 0 18 14"><path d="M1.5 7.5l5 5L16.5 1.5" pathLength="1"/></svg></i><h3 id="dtitle">Treino concluído</h3><div class="last" id="dmsg"></div><div class="vol" id="dvol" hidden><p class="rot" id="drot">Em relação à última vez</p><ul id="dlista" aria-labelledby="drot"></ul></div><div class="act"><button class="btn p" id="dok">Pronto</button></div></div></div>
 <div id="exedit" role="dialog" aria-modal="true" aria-labelledby="extitle" hidden><div class="box"><h3 id="extitle">Novo exercício</h3><label class="f">Nome<input id="exname" maxlength="40" autocomplete="off" placeholder="Nome do exercício"></label><label class="f">Grupo muscular<select id="exgrp"></select></label><div class="act"><button class="btn" id="exno">Voltar</button><button class="btn p" id="exok">Criar</button></div></div></div>
 <div class="pe" id="pe">
   <div class="comandos">
@@ -988,7 +988,7 @@ function renderHist(){
   const by={};S.log.forEach((e,i)=>{const k=e.date+"|"+(e.tpl||"");(by[k]=by[k]||{d:e.date,t:e.tpl||"",es:[],i:0}).es.push(e);by[k].i=i});
   const gs=Object.values(by).sort((a,b)=>a.d===b.d?b.i-a.i:(a.d<b.d?1:-1));
   const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],mc={};gs.forEach(g=>{const m=g.d.slice(0,7);mc[m]=(mc[m]||0)+1});let pm="";const ano=today().slice(0,4);
-  const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],ANT=(()=>{const m=new Map(),u=new Map();ALL().map((e,i)=>[e,i]).sort(([a,i],[b,j])=>a.date.localeCompare(b.date)||(a.hr||"").localeCompare(b.hr||"")||i-j).forEach(([e])=>{if(e.carga==null)return;const k=e.ex+"|"+(e.unid||"")+"|"+(e.un==="pl"?"pl":"kg"),a=u.get(k);if(a!=null&&a!==+e.carga)m.set(e,Math.round((e.carga-a)*100)/100);u.set(k,+e.carga)});return m})(),col=e=>{const df=ANT.get(e),r=repsOf(e),pl=e.un==="pl",q=r!=null?(e.series?e.series+" × "+r:r+" reps"):(e.series?e.series+(+e.series===1?" série":" séries"):"");return (e.carga!=null?` <b>${df?`<span class="d">${df>0?"+":"−"}${esc(kg(Math.abs(df)))}</span> `:""}${esc(kg(e.carga))}</b> <small>${pl?(+e.carga===1?"placa":"placas"):"kg"}</small>`:"<b></b><small></small>")+` <i${r==null&&q?' class="ss"':""}>${esc(q).replace(" × ","<small>×</small>")}</i>`};
+  const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],ANT=cargasMudou(),col=e=>{const df=ANT.get(e),r=repsOf(e),pl=e.un==="pl",q=r!=null?(e.series?e.series+" × "+r:r+" reps"):(e.series?e.series+(+e.series===1?" série":" séries"):"");return (e.carga!=null?` <b>${df?`<span class="d">${df>0?"+":"−"}${esc(kg(Math.abs(df)))}</span> `:""}${esc(kg(e.carga))}</b> <small>${pl?(+e.carga===1?"placa":"placas"):"kg"}</small>`:"<b></b><small></small>")+` <i${r==null&&q?' class="ss"':""}>${esc(q).replace(" × ","<small>×</small>")}</i>`};
   $("#hist").innerHTML=gs.length?gs.map(g=>{const d=g.d,es=g.es,mk=d.slice(0,7),mh=mk!==pm?`<div class="mh" role="heading" aria-level="2"><span>${MESES[+mk.slice(5,7)-1]}${mk.slice(0,4)===ano?"":" "+mk.slice(0,4)}</span><small>${mc[mk]} ${mc[mk]===1?"treino":"treinos"}</small></div>`:"";pm=mk;const hr=es.map(e=>e.hr).filter(Boolean).sort()[0]||"",fin=S.fin&&S.fin[d],fs=[...new Set(es.map(e=>e.fase).filter(Boolean))],us=[...new Set(es.map(e=>e.unid).filter(Boolean))],tn=g.t||(fin&&fin.tpl)||"Treino",wd=DIAS[new Date(d+"T12:00:00").getDay()];
     return mh+`<section class="dayc" data-f="${esc(fs[0]||"")}" data-k="${esc(d+"|"+g.t)}"><button type="button" class="dh" aria-expanded="false" aria-label="${esc(tn+", "+wd+", "+dbr(d)+(hr?" às "+hr:"")+(fs.length?", "+fs.join(" / "):""))}"><span class="dd"><b>${d.slice(8)}</b></span><span class="dtt"><b>${esc(tn)}</b><small><span class="sem">${wd}</span><span class="cheia">${wd.slice(0,3)}, ${dbr(d)}${hr?` <i class="hora">${hr}</i>`:""}</span></small></span><span class="dr">${esc(fs.join(" / "))}</span><i class="seta" aria-hidden="true"></i></button><div class="dbody"><div class="dinner">${us.length?`<div class="dmeta">${esc(us.join(" / "))}</div>`:""}`+es.map(e=>`<div class="hw"><button type="button" class="hrow"><span class="hn">${esc(e.ex)}${e.obs?`<small>${esc(e.obs)}</small>`:""}</span><span class="hv">${col(e)}</span></button><div class="hact"><button type="button" class="btn" data-del="1" data-d="${esc(d)}" data-t="${esc(g.t)}" data-x="${esc(e.ex)}">Apagar registro</button></div></div>`).join("")+`<div class="dfoot"><button type="button" class="dday ded" data-edit="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Editar treino</button><button type="button" class="dday" data-delday="1" data-d="${esc(d)}" data-t="${esc(g.t)}">Apagar este treino</button></div></div></div></section>`}).join(""):'<p class="empty">Nenhum registro ainda. Finalize um treino na aba Treino.</p>';
   if(od){const s=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===od);if(s){s.classList.add("dopen");s.querySelector(".dh").setAttribute("aria-expanded","true")}}
@@ -1070,26 +1070,20 @@ $("#cklist").addEventListener("change",ckSync);
 $("#confirm").addEventListener("click",e=>{if(e.target.id==="confirm")e.target.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#done").hidden=true;$("#confirm").hidden=true;$("#calpop").hidden=true}});
 $("#no").addEventListener("click",()=>{$("#confirm").hidden=true});
-$("#yes").addEventListener("click",()=>{const skip=new Set([...document.querySelectorAll("#cklist input")].filter(i=>!i.checked).map(i=>i.value));finHr=ED?ED.hr:hhmm();savePending(skip);finHr="";if(S.draft)delete S.draft[dk()];viraPadrao(S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)));if(!ED||ED.fMud)S.log.forEach(e=>{if(e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)&&e.fase!==S.fase){e.fase=S.fase;try{pushEntry(e)}catch(_){}}});const t=S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl).length;$("#confirm").hidden=true;if(!ED)setTimeout(iniLimpa,0);if(ED){edSalva();if(typeof sendSheet==="function")sendSheet(true);return}if(!t){if(S.fin&&!S.log.some(e=>e.date===U.date))delete S.fin[U.date];save();renderList();toast("Nenhum exercício registrado");return}S.fin=S.fin||{};S.fin[U.date]={tpl:U.tpl,n:t};const dn=U.tpl,nx=nextTpl(dn);S.tpl=nx;U.tpl=nx;U.list=ordered(nx,TPL[nx]);renderTpls();save();renderList();window.scrollTo(0,0);$("#dmsg").textContent=dn+" registrado em "+dbr(U.date)+".";$("#done").hidden=false;$("#dok").focus();sendSheet(true)});
+$("#yes").addEventListener("click",()=>{const skip=new Set([...document.querySelectorAll("#cklist input")].filter(i=>!i.checked).map(i=>i.value));finHr=ED?ED.hr:hhmm();savePending(skip);finHr="";if(S.draft)delete S.draft[dk()];viraPadrao(S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)));if(!ED||ED.fMud)S.log.forEach(e=>{if(e.date===U.date&&e.tpl===U.tpl&&!isSeed(e)&&e.fase!==S.fase){e.fase=S.fase;try{pushEntry(e)}catch(_){}}});const t=S.log.filter(e=>e.date===U.date&&e.tpl===U.tpl).length;$("#confirm").hidden=true;if(!ED)setTimeout(iniLimpa,0);if(ED){edSalva();if(typeof sendSheet==="function")sendSheet(true);return}if(!t){if(S.fin&&!S.log.some(e=>e.date===U.date))delete S.fin[U.date];save();renderList();toast("Nenhum exercício registrado");return}S.fin=S.fin||{};S.fin[U.date]={tpl:U.tpl,n:t};const dn=U.tpl,nx=nextTpl(dn);S.tpl=nx;U.tpl=nx;U.list=ordered(nx,TPL[nx]);renderTpls();save();renderList();window.scrollTo(0,0);$("#dmsg").textContent=dn;$("#done").hidden=false;$("#dok").focus();sendSheet(true)});
 function nextTpl(t){const all=tplNames(),pool=all.filter(n=>n.toLowerCase()!=="livre"),L=pool.length?pool:all,i=L.indexOf(t);return L[(i+1)%L.length]}
 
-/* ===== concluído: tátil + volume (só apresentação; roda depois do registro) ===== */
+/* quanto a carga de cada registro mudou desde a última vez: mesmo exercício, mesma unidade, mesma medida */
+function cargasMudou(){const m=new Map(),u=new Map();ALL().map((e,i)=>[e,i]).sort(([a,i],[b,j])=>a.date.localeCompare(b.date)||(a.hr||"").localeCompare(b.hr||"")||i-j).forEach(([e])=>{if(e.carga==null)return;const k=e.ex+"|"+(e.unid||"")+"|"+(e.un==="pl"?"pl":"kg"),a=u.get(k);if(a!=null&&a!==+e.carga)m.set(e,Math.round((e.carga-a)*100)/100);u.set(k,+e.carga)});return m}
+/* ===== concluído: tátil + cargas que mudaram (só apresentação; roda depois do registro) ===== */
 $("#yes").addEventListener("click",()=>{
   const d=$("#done");if(d.hidden)return;
-  vib(14);$("#dok").focus();setTimeout(()=>vib([10,60,24]),120);volStat()});
-/* volume total do treino recém-finalizado (só exibição): Σ carga×séries×reps dos registros em kg; placas ficam de fora.
-   Compara com o último treino de mesmo nome (tpl) em data anterior, se o volume dele em kg for calculável */
-function volOf(tpl,date){let v=0,n=0;S.log.forEach(e=>{const r=repsOf(e);if(e.date===date&&e.tpl===tpl&&e.un!=="pl"&&e.carga!=null&&e.series&&r!=null){v+=e.carga*e.series*r;n++}});return n?v:null}
-function volStat(){
-  const box=$("#dvol"),out=$("#dvolv"),vs=$("#dvs"),cp=$("#dcomp"),f=S.fin&&S.fin[U.date];box.hidden=vs.hidden=cp.hidden=true;if(!f)return;
-  let v=volOf(f.tpl,U.date),comp=null;if(v==null)return;v=Math.round(v);if(!(v>0))return;
-  const fmt=n=>n.toLocaleString("pt-BR");let lab="Volume total: "+fmt(v)+" kg, somente exercícios em kg";
-  const prevDates=[...new Set(S.log.filter(e=>e.tpl===f.tpl&&e.date<U.date).map(e=>e.date))].sort();
-  if(prevDates.length){const pv=volOf(f.tpl,prevDates[prevDates.length-1]);if(pv!=null&&Math.round(pv)>0){const df=v-Math.round(pv);if(df!==0){vs.firstChild.textContent=(df>0?"+":"−")+fmt(Math.abs(df));vs.hidden=false;lab+=", "+fmt(Math.abs(df))+" kg "+(df>0?"a mais":"a menos")+" que o último treino"}comp={df,pv:Math.round(pv),d:prevDates[prevDates.length-1]}}}
-  box.hidden=false;const tx=fmt(v).length;box.style.setProperty("--vc","calc(var(--c)*"+(tx<=5?1.05:tx<=6?.95:.8)+")");
-  if(comp){cp.hidden=false;$("#dref").textContent="Último: "+fmt(comp.pv)+" kg em "+dm(comp.d)}
-  box.setAttribute("aria-label",lab);
-    out.textContent=fmt(v)}
+  vib(14);$("#dok").focus();setTimeout(()=>vib([10,60,24]),120);cargasPinta()});
+function cargasPinta(){
+  const f=S.fin&&S.fin[U.date],M=cargasMudou(),L=f?S.log.filter(e=>e.date===U.date&&(e.tpl||"")===(f.tpl||"")&&M.has(e)):[];
+  /* primeiro o que subiu; a ordem do treino é mantida dentro de cada grupo */
+  L.sort((a,b)=>(M.get(b)>0)-(M.get(a)>0));
+  $("#dvol").hidden=!L.length;$("#dlista").innerHTML=L.map(e=>{const df=M.get(e),un=e.un==="pl"?(+e.carga===1?"placa":"placas"):"kg",de=kg(Math.round((e.carga-df)*100)/100);return `<li${df>0?' class="sobe"':""}><span class="n">${esc(e.ex)}</span><span class="c"><i aria-hidden="true">${esc(de)}</i><b>${esc(kg(e.carga))}</b> ${un}<span class="vh">, antes ${esc(de)}</span></span></li>`}).join("")}
 $("#dok").addEventListener("click",()=>{$("#done").hidden=true});
 /* ===== Início do treino: treino, fase e unidade são escolhidos antes de abrir. Vale até finalizar ou por 6 horas ===== */
 const INI=KEY+"_inicio";var iSel=null;
