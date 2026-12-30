@@ -545,7 +545,7 @@ body.edita #salvo,body.edita #tpls,body.edita #edtpl,body.edita #edex,body.edita
 /* escolhendo */
 body:is(.inicio,.troca) #v-treino{padding-bottom:0}
 body:is(.inicio,.troca) #v-treino>:not(#inicio):not(.alto):not(.vh),body:is(.inicio,.troca) #palco,body:is(.inicio,.troca) .comandos,body:is(.inicio,.troca) #finish,body:is(.inicio,.troca) #qual{display:none!important}
-body.troca #t-volta{display:block}
+body:is(.troca,.temvolta) #t-volta{display:block}
 body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--base) + 14px)}
 #inicio{position:relative}
 #i-ops,.sai{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(min-content,var(--fila,120px));align-content:end;padding:0 var(--m);font-size:var(--pal,72px)}
@@ -596,6 +596,7 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 #i-ed{align-self:flex-start;height:48px;margin-top:4px;padding:0 var(--m);font-size:var(--mi);color:var(--segunda)}#i-ed[hidden]{display:none}
 /* no claro o limão não tem contraste como letra: o escolhido vira bloco */
 #topo #h-t.falta[aria-current]{color:var(--tinta)}#h-t .w{background:none}#h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}#h-t:not(.falta) svg{margin-top:0}
+.io[aria-pressed=true] .w{text-decoration:none;color:var(--limao)!important}
 :root{--tit:36}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) #h-t:not(.falta) .w{background:var(--limao);color:var(--preto);border-radius:var(--canto);padding:0 9px}:root:not([data-theme=dark]) #h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}:root:not([data-theme=dark]){--tit:32}:root:not([data-theme=dark]) .io[aria-pressed=true] .w{text-decoration:none;background:var(--limao);color:var(--preto)!important;border-radius:var(--canto);padding:0 8px;margin-left:-8px}}:root[data-theme=light] #h-t:not(.falta) .w{background:var(--limao);color:var(--preto);border-radius:var(--canto);padding:0 9px}:root[data-theme=light] #h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}:root[data-theme=light]{--tit:32}:root[data-theme=light] .io[aria-pressed=true] .w{text-decoration:none;background:var(--limao);color:var(--preto)!important;border-radius:var(--canto);padding:0 8px;margin-left:-8px}
 </style>
@@ -1107,9 +1108,14 @@ function cabCabe(){const b=$("#h-t"),w=b.querySelector(".w"),c=b.parentElement;i
   cabUni()}
 function cabUni(){const u=$("#h-u"),uw=u.querySelector(".w");u.classList.remove("longo");u.style.fontSize="";if(uw.offsetHeight>26){u.classList.add("longo");for(let s=16;s>=14;s--){u.style.fontSize=s+"px";if(uw.scrollHeight<=s*2.4)break}}}
 const iniPasso=()=>iPasso||(!iSel.t?"t":!iSel.f?"f":"u");
-function iniVer(){const on=!ED&&!iniOk(),era=document.body.classList.contains("inicio");cTroca=null;$("#t-marca").hidden=true;document.body.classList.remove("troca");document.body.classList.toggle("inicio",on);$("#inicio").hidden=!on;if(!on){iSel=null;iPasso=null;cabPinta();return}if(!era||!iSel){iSel={t:null,f:null,u:null};iPasso=null;window.scrollTo(0,0)}iniPinta()}
+function iniVer(){const on=!ED&&!iniOk(),era=document.body.classList.contains("inicio");cTroca=null;$("#t-marca").hidden=true;document.body.classList.remove("troca");document.body.classList.toggle("inicio",on);$("#inicio").hidden=!on;if(!on){iSel=null;iPasso=null;voltaPinta();cabPinta();return}if(!era||!iSel){iSel={t:null,f:null,u:null};iPasso=null;window.scrollTo(0,0)}iniPinta()}
 function iniPinta(){if(!iSel)return;const n=tplNames(),us=S.units||[];if(!n.includes(iSel.t))iSel.t=null;if(!us.includes(iSel.u))iSel.u=null;if(n.length===1)iSel.t=n[0];if(us.length===1)iSel.u=us[0];
-  cabPinta();opsPinta(iniPasso(),iSel)}
+  voltaPinta();cabPinta();opsPinta(iniPasso(),iSel)}
+/* etapa anterior da escolha; pula a que só tem uma opção. O voltar do aparelho faz o mesmo que o botão */
+function iniAntes(){if(!iSel)return"";const n={t:tplNames().length,f:2},o=["t","f","u"];for(let i=o.indexOf(iniPasso())-1;i>=0;i--)if(n[o[i]]>1)return o[i];return""}
+function voltaPinta(){const a=iniAntes();document.body.classList.toggle("temvolta",!!a);if(iSel)$("#t-marca").hidden=!a||document.body.dataset.tab!=="treino"}
+function volta(){if(!iSel){trocaFecha();return}const a=iniAntes();if(!a)return;iPasso=a;iniPinta();window.scrollTo(0,0);if(!reduceM())[...$("#i-ops").children].forEach((x,i)=>x.animate([{opacity:0,transform:"translateY(-18px)"},{opacity:1,transform:"none"}],{duration:200,delay:i*20,easing:CV,fill:"backwards"}));$("#i-q").focus({preventScroll:true})}
+document.querySelector("nav").addEventListener("click",()=>setTimeout(voltaPinta));
 const haDias=t=>{const d=S.log.reduce((m,e)=>e.tpl===t&&e.date>m&&e.date<=today()?e.date:m,"");if(!d)return"";const n=Math.round((new Date(today()+"T12:00:00")-new Date(d+"T12:00:00"))/864e5);return n===0?"hoje":n===1?"ontem":n<100?"há "+n+" dias":""};
 function opsPinta(k,v){const op=k==="t"?tplNames():k==="f"?[...$("#fase").options].map(o=>o.text):(S.units||[]);$("#i-q").textContent=PERG[k];
   $("#i-ops").innerHTML=op.map(x=>{const s=k==="t"?haDias(x):"";return `<button type="button" class="io" data-k="${k}" data-v="${esc(x)}"${k==="f"?` data-f="${esc(x)}"`:""} aria-pressed="${v[k]===x}"><span class="w">${esc(x)}</span>${s?`<small>${s}</small>`:""}</button>`}).join("");const e=$("#i-ed");e.hidden=!!ED||k==="f";e.textContent=k==="t"?"Editar treinos":"Editar unidades";opsCabe()}
@@ -1151,7 +1157,7 @@ $("#topo").addEventListener("click",e=>{const b=e.target.closest(".cb");if(!b)re
   if(k==="u"&&!(S.units||[]).length){openSheet("gymsheet",b);return}
   if(iSel){if(!iSel[k]||k===iniPasso()&&!iPasso)return;iPasso=k;iniPinta();return}
   if(cTroca===k)trocaFecha();else{Palco.fecha&&Palco.fecha();trocaAbre(k)}});
-$("#t-volta").addEventListener("click",()=>trocaFecha());$("#t-marca").addEventListener("click",()=>trocaFecha());
+$("#t-volta").addEventListener("click",volta);$("#t-marca").addEventListener("click",volta);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cTroca&&!shOpen)trocaFecha()});
 {let l=0;new ResizeObserver(()=>{const n=innerWidth+"x"+innerHeight+"x"+$("#topo").clientWidth;if(n===l)return;l=n;cabCabe();if(!$("#inicio").hidden)opsCabe()}).observe($("#topo"));addEventListener("resize",()=>{cabCabe();if(!$("#inicio").hidden)opsCabe()});document.fonts.ready.then(()=>{cabCabe();if(!$("#inicio").hidden)opsCabe()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)iniVer()});
