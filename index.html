@@ -215,13 +215,11 @@ nav [aria-selected=true]{color:var(--tinta);font-weight:500}
 
 /* ===== Folhas e diálogos ===== */
 .sheet,#confirm,#ask,#calpop,#gymedit,#exedit{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:var(--veu)}
-.sheet{visibility:hidden;background:transparent;transition:background-color .2s,visibility 0s .2s}.sheet.on{visibility:visible;background:var(--veu);transition:background-color .2s}
+.sheet{visibility:hidden;pointer-events:none;background:transparent;transition:background-color .2s,visibility 0s .2s}.sheet.on{visibility:visible;pointer-events:auto;background:var(--veu);transition:background-color .2s}
 #gymedit,#exedit,#calpop{z-index:25}#ask{z-index:30}
 .box{width:var(--w);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--tom);padding:24px var(--m) calc(18px + var(--base))}
-.sheet .box{transform:translateY(100%);transition:transform .2s cubic-bezier(.4,0,1,1)}.sheet.on .box{transform:none;transition:transform .24s var(--ease)}
-#confirm .box,#ask .box,#calpop .box,#gymedit .box,#exedit .box{animation:sobe .24s var(--ease)}
-#confirm,#ask,#calpop,#gymedit,#exedit{animation:veu .2s}
-@keyframes sobe{from{transform:translateY(100%)}}@keyframes veu{from{background-color:transparent}}@keyframes surge{from{opacity:.45;transform:translateY(10px)}}
+.sheet .box{transform:translateY(100%);transition:transform .2s var(--ease)}.sheet.on .box{transform:none;transition:transform .24s var(--ease)}
+@keyframes surge{from{opacity:.45;transform:translateY(10px)}}
 .box h2,.box>h3,.shr h2{font-size:var(--sr);line-height:1.12;letter-spacing:-.02em}
 .shh{position:sticky;top:-24px;z-index:1;background:var(--tom);margin:-24px calc(-1*var(--m)) 0;padding:20px var(--m) 12px}
 .shr{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -425,10 +423,10 @@ nav svg{width:23px;height:23px;stroke-width:1.9}nav [aria-selected=true]{font-we
 #openpick svg{fill:none;stroke:currentColor;stroke-width:2.75;stroke-linecap:round;width:17px;height:17px}
 #openpick:active{background:var(--segunda);color:var(--papel)}
 body.picking{overflow:hidden}
-#picker{position:fixed;inset:0;z-index:19;display:flex;align-items:flex-end;justify-content:center;padding:0;background:var(--veu);animation:veu .2s}
+#picker{position:fixed;inset:0;z-index:19;display:flex;align-items:flex-end;justify-content:center;padding:0;background:var(--veu);transition:background-color .2s}
 #picker[hidden]{display:none}
-#picker .box{display:flex;flex-direction:column;overflow:hidden;width:var(--w);max-width:100%;max-height:none;height:calc(100vh - 56px);height:calc(100dvh - 56px);padding:0;background:var(--tom);border-radius:16px 16px 0 0;animation:sobe .24s var(--ease)}
-#picker.sai{background:transparent;transition:background-color .19s}#picker.sai .box{transform:translateY(100%);transition:transform .19s cubic-bezier(.4,0,1,1)}
+#picker .box{display:flex;flex-direction:column;overflow:hidden;width:var(--w);max-width:100%;max-height:none;height:calc(100vh - 56px);height:calc(100dvh - 56px);padding:0;background:var(--tom);border-radius:16px 16px 0 0;transition:transform .24s var(--ease)}
+#picker.sai{background:transparent;pointer-events:none}#picker.sai .box{transform:translateY(100%);transition-duration:.2s}
 #picker .pkh{position:static;flex:none;margin:0;padding:18px var(--m) 12px;background:none}#picker .pkh h2{font-size:32px;line-height:1.1}
 #edex{min-height:44px;padding:0 0 0 14px;font-size:var(--mi)}
 #pickl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--m) 20px}
@@ -448,9 +446,10 @@ body.picking{overflow:hidden}
 @media (max-height:700px){#confirm .box::before{margin:-10px auto 8px}}
 .box{border-radius:16px 16px 0 0}#done .box{border-radius:0}
 #confirm,#ask,#calpop,#gymedit,#exedit{transition:display .2s allow-discrete,background-color .2s}
-#confirm .box,#ask .box,#calpop .box,#gymedit .box,#exedit .box{transition:transform .2s cubic-bezier(.4,0,1,1)}
-#confirm[hidden],#ask[hidden],#calpop[hidden],#gymedit[hidden],#exedit[hidden]{background:transparent;pointer-events:none;animation:none}
-#confirm[hidden] .box,#ask[hidden] .box,#calpop[hidden] .box,#gymedit[hidden] .box,#exedit[hidden] .box{transform:translateY(100%);animation:none}
+#confirm .box,#ask .box,#calpop .box,#gymedit .box,#exedit .box{transition:transform .24s var(--ease)}
+#confirm[hidden],#ask[hidden],#calpop[hidden],#gymedit[hidden],#exedit[hidden]{background:transparent;pointer-events:none}
+#confirm[hidden] .box,#ask[hidden] .box,#calpop[hidden] .box,#gymedit[hidden] .box,#exedit[hidden] .box{transform:translateY(100%);transition-duration:.2s}
+@starting-style{#picker,#confirm,#ask,#calpop,#gymedit,#exedit{background:transparent}#picker .box,#confirm .box,#ask .box,#calpop .box,#gymedit .box,#exedit .box{transform:translateY(100%)}}
 #done{transition:display .18s allow-discrete,opacity .18s}#done[hidden]{opacity:0;pointer-events:none}
 nav [aria-selected=false] i{transition:none}
 
@@ -564,6 +563,8 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 #sync{margin-top:14px;font-size:var(--ui);color:var(--segunda)}#sync[data-st=off]::before{display:none}
 #v-dados .bar[hidden],#v-dados #shst[hidden],#adv[hidden]{display:none}
 #v-dados>.zone{margin-top:36px}
+/* resposta ao toque: o botão cede 3% e volta */
+@media (prefers-reduced-motion:no-preference){.btn,#finish,#t-volta,#openpick,#closepick,.acao,#picker #edex,.io .w{transition:transform .16s var(--ease)}.io .w{transform-origin:0 50%}.btn:active,#finish:active,#t-volta:active,#openpick:active,#closepick:active,.acao:active,#picker #edex:active,.io:active .w{transform:scale(.97);transition-duration:.1s}.btn:disabled{transform:none}}
 /* aba Dados: total em destaque e duas ações */
 #v-dados>.zone{margin-top:26px}
 .total{margin-top:22px;padding:18px 18px 16px;border-radius:var(--canto);background:var(--tom)}
@@ -1411,10 +1412,10 @@ $("#newtb").addEventListener("click",()=>{const n=$("#newt").value.trim().replac
 $("#newt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#newtb").click()}});
 function pkMove(open){const pk=$("#picker");clearTimeout(pk._t);
   if(open){renderPick();pk.classList.remove("sai");pk.hidden=false;$("#pickl").scrollTop=0;document.body.classList.add("picking")}
-  else{const fim=()=>{pk.hidden=true;pk.classList.remove("sai");document.body.classList.remove("picking")};if(matchMedia("(prefers-reduced-motion:reduce)").matches)fim();else{pk.classList.add("sai");pk._t=setTimeout(fim,190)}}}
+  else{const fim=()=>{pk.hidden=true;pk.classList.remove("sai");document.body.classList.remove("picking")};if(matchMedia("(prefers-reduced-motion:reduce)").matches)fim();else{pk.classList.add("sai");pk._t=setTimeout(fim,200)}}}
 $("#picker").addEventListener("click",e=>{if(e.target.id==="picker")pkMove(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#picker").hidden&&!shOpen&&$("#ask").hidden&&$("#exedit").hidden)pkMove(false)},true);
-$("#openpick").addEventListener("click",()=>pkMove($("#picker").hidden));
+$("#openpick").addEventListener("click",()=>pkMove($("#picker").hidden||$("#picker").classList.contains("sai")));
 $("#closepick").addEventListener("click",()=>{if(!$("#picker").hidden)pkMove(false)});
 
 function ensureEx(n,g){const found=Object.values(catalog()).flat().find(x=>x.toLowerCase()===n.toLowerCase());let name=found||n;if(!found){const r=S.removed.find(x=>x.toLowerCase()===n.toLowerCase());if(r){name=r;S.removed=S.removed.filter(x=>x!==r)}if(!Object.values(catalog()).flat().includes(name)){S.custom.push({name,group:g});GRP[name]=g}}return name}
