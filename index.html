@@ -577,10 +577,9 @@ body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--
 .acao span{font-family:var(--ff);font-weight:700;font-size:25px;line-height:1;margin-top:18px}.acao small{font-size:13.5px;line-height:1.35;color:var(--segunda);margin-top:6px;min-height:2.7em}
 .acao.vai{background:var(--limao);color:var(--preto)}.acao.vai small{color:inherit}
 #imp{display:none}#askyes:not(.dng){background:var(--limao);color:var(--preto)}
-/* cancelar o treino: discreto, ao lado de Finalizar */
-#t-sai{flex:none;width:44px;height:44px;margin:0 -6px 0 auto;padding:0;border:0;background:none;color:var(--segunda);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#t-sai svg{width:14px;height:14px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#t-sai:active{color:var(--tinta)}
-body:is(.inicio,.troca,.edita) #t-sai{display:none}
+/* cancelar o treino: discreto, no fim da lista */
+#t-sai{display:block;margin:12px auto 0;height:48px;padding:0 20px;border:0;background:none;color:var(--segunda);font-family:var(--ff);font-weight:700;font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#t-sai:active{color:var(--tinta)}body.edita #t-sai{display:none}
 /* acabamento: título em pergunta, blocos na segunda linha, lista ancorada */
 .cab2{gap:6px}#h-t{z-index:2}
 #h-t.falta .w{font-size:26px;line-height:44px}
@@ -607,7 +606,7 @@ body:is(.inicio,.troca,.edita) #t-sai{display:none}
   <div class="alto" id="alto">
     <div class="edf" id="edf" hidden><span id="edq"></span><button type="button" id="edx">Cancelar</button></div>
     <div class="topo" id="topo">
-      <div class="cab1"><button type="button" class="cb" id="h-t" data-k="t"><span class="w"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button><button type="button" id="t-sai" aria-label="Cancelar treino"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11"/></svg></button><button type="button" id="finish" aria-label="Finalizar treino">Finalizar</button><button type="button" id="t-volta">Voltar</button></div>
+      <div class="cab1"><button type="button" class="cb" id="h-t" data-k="t"><span class="w"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button><button type="button" id="finish" aria-label="Finalizar treino">Finalizar</button><button type="button" id="t-volta">Voltar</button></div>
       <div class="cab2"><button type="button" class="cb" id="h-f" data-k="f"><span class="w"></span></button><button type="button" class="cb" id="h-u" data-k="u"><span class="w"></span></button><button type="button" class="qual" id="qual" aria-haspopup="dialog"><span class="vh" id="q-treino"></span><span id="q-data"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button></div>
     </div>
     <div id="tpls" role="group" aria-label="Tipo de treino"></div>
@@ -630,6 +629,7 @@ body:is(.inicio,.troca,.edita) #t-sai{display:none}
   <div id="t-marca" hidden></div>
   <div id="list"></div>
   <button type="button" id="openpick"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Adicionar exercício</button>
+  <button type="button" id="t-sai">Cancelar treino</button>
   <div id="picker" role="dialog" aria-modal="true" aria-label="Adicionar exercício" hidden><div class="box"><div class="pkh"><h2>Adicionar exercício</h2><button class="ico" id="edex" aria-label="Editar exercícios">Editar</button></div><div id="pickl"></div><div class="act"><button class="btn" id="closepick">Pronto</button></div></div></div>
   <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div class="box"><h3 id="ct">Tem certeza?</h3><div class="last" id="cmsg"></div><p class="note" id="cnota">Desmarque o que você não fez hoje.</p><div id="cklist"></div><div class="act"><button class="btn" id="no">Voltar</button><button class="btn p" id="yes">Sim, finalizar</button></div></div></div>
   <div id="calpop" role="dialog" aria-modal="true" aria-label="Escolher a data" hidden><div class="box"><div class="calh"><button class="sq" id="cprev" aria-label="Mês anterior">‹</button><b id="ctitle"></b><button class="sq" id="cnext" aria-label="Próximo mês">›</button></div><div class="grid" id="cgrid"></div><div class="act"><button class="btn" id="chj">Hoje</button><button class="btn p" id="cclose">Fechar</button></div></div></div>
@@ -1337,7 +1337,7 @@ function edSalva(){const {d,t,nome}=ED;S.log.filter(e=>e.date===d&&(e.tpl||"")==
   S.fin=S.fin||{};const n=S.log.filter(e=>e.date===d&&(e.tpl||"")===t).length;if(n)S.fin[d]={tpl:(S.fin[d]&&S.fin[d].tpl)||t,n};
   edSai();renderHist();document.querySelector("nav [data-tab=hist]").click();const c=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===d+"|"+t);if(c){if(!c.classList.contains("dopen"))c.querySelector(".dh").click();c.scrollIntoView({block:"center"})}toast(nome+" de "+dbr(d)+" atualizado")}
 $("#t-sai").addEventListener("click",()=>{if(ED)return;const k=dk(),d=S.draft&&S.draft[k],sai=()=>{if(S.draft)delete S.draft[k];if(U.date!==today()){U.date=today();$("#date").value=dbr(U.date)}save();renderList();iniLimpa();window.scrollTo(0,0)};
-  if(d&&Object.keys(d).length)askConfirm("Cancelar este treino?","O que você preencheu em "+U.tpl+" será descartado.","Descartar",sai);else sai()});
+  askConfirm("Cancelar este treino?",d&&Object.keys(d).length?"O que você preencheu em "+U.tpl+" será descartado.":"Você volta para a escolha do treino.","Cancelar treino",sai)});
 $("#edx").addEventListener("click",()=>{const mex=S.draft&&S.draft[dk()]&&Object.keys(S.draft[dk()]).length||ED&&(ED.fMud||ED.uMud),sai=()=>{edSai();document.querySelector("nav [data-tab=hist]").click()};if(mex)askConfirm("Descartar as alterações?","O treino volta a ficar como estava.","Descartar",sai);else sai()});
 function tplAdd(x){const t=U.tpl;if(!TPL[t].includes(x))tplSet(t,[...TPL[t],x]);if(!U.list.includes(x)){const r=grank(x);let at=0;U.list.forEach((y,i)=>{if(grank(y)<=r)at=i+1});if(GRP[x]==="Perna"){const pr=prank(x);let a=-1,d=-1;U.list.forEach((y,i)=>{if(GRP[y]!=="Perna")return;if(prank(y)<=pr)a=i+1;else if(d<0)d=i});if(a>=0)at=a;else if(d>=0)at=d}const nl=[...U.list];nl.splice(at,0,x);U.list=nl;S.order=S.order||{};S.order[t]=[...nl]}touchTpl()}
 function tplDrop(x){const t=U.tpl;S.removed=S.removed.filter(y=>y!==x);if(!S.custom.some(c=>c.name===x)&&!Object.values(EX).some(l=>l.includes(x)))S.custom.push({name:x,group:GRP[x]||"Outros"});tplSet(t,TPL[t].filter(y=>y!==x));if(S.order&&S.order[t])S.order[t]=S.order[t].filter(y=>y!==x);U.list=U.list.filter(y=>y!==x);touchTpl()}
