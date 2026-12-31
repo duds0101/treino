@@ -617,19 +617,25 @@ body:not(.edita) .card .q{grid-column:1/-1;grid-row:2;text-align:left;font-size:
 :root{--tit:36}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) #h-t:not(.falta) .w{background:var(--limao);color:var(--preto);border-radius:var(--canto);padding:0 9px}:root:not([data-theme=dark]) #h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}:root:not([data-theme=dark]){--tit:32}:root:not([data-theme=dark]) .io[aria-pressed=true] .w{text-decoration:none;background:var(--limao);color:var(--preto)!important;border-radius:var(--canto);padding:0 8px;margin-left:-8px}}:root[data-theme=light] #h-t:not(.falta) .w{background:var(--limao);color:var(--preto);border-radius:var(--canto);padding:0 9px}:root[data-theme=light] #h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}:root[data-theme=light]{--tit:32}:root[data-theme=light] .io[aria-pressed=true] .w{text-decoration:none;background:var(--limao);color:var(--preto)!important;border-radius:var(--canto);padding:0 8px;margin-left:-8px}
 /* anilha da escolha: três furos, um por etapa (treino, fase, unidade); gira e preenche a cada resposta */
-:root{--anilha:#BBB6A2}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--anilha:#383E3B}}:root[data-theme=dark]{--anilha:#383E3B}
+:root{--anilha:#BBB6A2;--borda:#A8A28D}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--anilha:#383E3B;--borda:#292E2C}}:root[data-theme=dark]{--anilha:#383E3B;--borda:#292E2C}
 #alto{isolation:isolate}
 #anilha{display:none;position:absolute;left:0;right:0;top:0;height:var(--ah,270px);overflow:hidden;pointer-events:none;z-index:-1}
 body.inicio #anilha,#anilha.foi{display:block}
-#anilha svg{position:absolute;width:var(--at,340px);height:var(--at,340px);right:calc(var(--at,340px)*-.42);top:calc(var(--at,340px)*-.25);transform:rotate(calc(100deg + var(--passo,0)*120deg))}
-#anilha svg *{stroke:none}#anilha .c{fill:var(--anilha)}#anilha .v{fill:var(--papel)}#anilha svg .r{fill:none;stroke:var(--papel);stroke-width:3}#anilha .v.on{fill:var(--limao)}
-@media (prefers-reduced-motion:no-preference){#anilha svg{transition:transform .45s var(--ease)}#anilha .v{transition:fill .2s}}
-body.inicio .cab2{flex-direction:column;align-items:flex-start;gap:0;height:auto}
-body.inicio #h-u{max-width:calc(100% - 40px)}
+#anilha svg{position:absolute;width:var(--at,340px);height:var(--at,340px);right:calc(var(--at,340px)*-.42);top:calc(var(--at,340px)*-.25);transform:rotate(calc(225deg + var(--passo,0)*120deg))}
+#anilha svg *{stroke:none}#anilha .b,#anilha text{fill:var(--borda)}#anilha .c{fill:var(--anilha)}#anilha .v{fill:var(--papel)}#anilha svg .f{fill:none;stroke:var(--papel);stroke-width:20;stroke-linecap:round}#anilha svg .f.on{stroke:var(--limao)}#anilha text{font:700 33px var(--ff);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){#anilha svg{transition:transform .45s var(--ease)}#anilha .f{transition:stroke .2s}}
+#h-q{display:none;font-family:var(--ff);font-weight:700;font-size:38px;line-height:1;white-space:pre-line;color:var(--tinta)}
+body.inicio #h-q{display:block;margin:6px 0 8px}
+body.inicio #topo{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:186px}
+body.inicio :is(.cab1,.cab2){display:contents}body.inicio #t-volta{position:absolute;right:var(--m);top:14px}
+body.inicio #topo .cb{position:relative;isolation:isolate;display:flex;align-items:center;flex:none;max-width:100%;min-width:0;height:44px;padding:0 9px;font-size:19px!important;color:var(--preto)}
+body.inicio #topo .cb::before{content:"";position:absolute;inset:4px 0;border-radius:var(--canto);background:var(--limao);z-index:-1}
+body.inicio #topo .cb .w{display:block;color:var(--preto)!important;background:none!important;padding:0!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.inicio #topo .cb:is(.falta,.vem){display:none}
 body:is(.inicio,.troca) #v-treino{padding-bottom:calc(var(--abas) + var(--base))}
 body:is(.inicio,.troca) #i-ed{position:sticky;bottom:calc(var(--abas) + var(--base));z-index:1;align-self:stretch;text-align:left;background:var(--papel)}
-body:is(.inicio,.troca) #i-ed::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:32px;background:linear-gradient(to top,var(--papel),transparent);pointer-events:none}
+#inicio.rola #i-ed::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(to top,var(--papel),transparent);pointer-events:none}
 body.inicio #i-ops{margin-top:auto}body.inicio #inicio:not(:has(#i-ed:not([hidden]))) #i-ops{margin-bottom:52px}
 </style>
 </head>
@@ -637,10 +643,10 @@ body.inicio #i-ops{margin-top:auto}body.inicio #inicio:not(:has(#i-ed:not([hidde
 <main>
 <section id="v-treino">
   <div class="alto" id="alto">
-    <div id="anilha" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle class="c" r="98"/><circle class="r" r="82"/><circle class="v" r="40"/><rect class="v f" x="-24" y="-72" width="48" height="19" rx="9.5"/><rect class="v f" x="-24" y="-72" width="48" height="19" rx="9.5" transform="rotate(240)"/><rect class="v f" x="-24" y="-72" width="48" height="19" rx="9.5" transform="rotate(120)"/><circle class="c" r="12"/></svg></div>
+    <div id="anilha" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle class="b" r="98"/><circle class="c" r="85"/><path class="f" d="M-40.92 43.88A60 60 0 0 1 -58.46 13.50"/><path class="f" d="M58.46 13.50A60 60 0 0 1 40.92 43.88"/><path class="f" d="M-17.54 -57.38A60 60 0 0 1 17.54 -57.38"/><text y="-49" transform="rotate(60)">20</text><text y="-49" transform="rotate(180)">20</text><text y="-49" transform="rotate(300)">20</text><circle class="b" r="27"/><circle class="v" r="12"/></svg></div>
     <div class="edf" id="edf" hidden><span id="edq"></span><button type="button" id="edx">Cancelar</button></div>
     <div class="topo" id="topo">
-      <div class="cab1"><button type="button" class="cb" id="h-t" data-k="t"><span class="w"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button><button type="button" id="finish" aria-label="Finalizar treino">Finalizar</button><button type="button" id="t-volta">Voltar</button></div>
+      <div id="h-q" aria-hidden="true"></div><div class="cab1"><button type="button" class="cb" id="h-t" data-k="t"><span class="w"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button><button type="button" id="finish" aria-label="Finalizar treino">Finalizar</button><button type="button" id="t-volta">Voltar</button></div>
       <div class="cab2"><button type="button" class="cb" id="h-f" data-k="f"><span class="w"></span></button><button type="button" class="cb" id="h-u" data-k="u"><span class="w"></span></button><button type="button" class="qual" id="qual" aria-haspopup="dialog"><span class="vh" id="q-treino"></span><span id="q-data"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button></div>
     </div>
     <div id="tpls" role="group" aria-label="Tipo de treino"></div>
@@ -1144,7 +1150,8 @@ const PERG={t:"Escolha o treino",f:"Escolha a fase",u:"Escolha a unidade"},VAGO=
 function cabPinta(){const v=iSel||{t:U.tpl,f:$("#fase").value||S.fase,u:U.unit},semU=!(S.units||[]).length,p=iSel?iniPasso():null;
   for(const k of ["t","f","u"]){const b=$("#h-"+k),x=v[k];b.querySelector(".w").textContent=x||(k==="u"&&semU?"+ Unidade":p===k?PERG[k]:VAGO[k]);b.classList.toggle("falta",!x);
     b.setAttribute("aria-label",x?VAGO[k]+": "+x+". Trocar":k==="u"&&semU?"Adicionar unidade":PERG[k]);if(iSel?p===k:cTroca===k)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")}
-  $("#h-f").dataset.f=v.f||"";$("#h-t").disabled=!!ED;cabCabe()}
+  $("#h-f").dataset.f=v.f||"";$("#h-t").disabled=!!ED;{const o=["t","f","u"],i=o.indexOf(p);o.forEach((k,j)=>$("#h-"+k).classList.toggle("vem",!!iSel&&j>=i));const q=$("#h-q"),x=iSel?PERG[p].replace(" ","\n"):"";if(x&&q.textContent!==x){const novo=q.textContent;q.textContent=x;if(novo&&!reduceM())q.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:200,easing:CV})}else if(!x)q.textContent=""}
+  cabCabe()}
 /* título: maior corpo que cabe em uma linha; nome comprido vai para duas */
 function cabCabe(){const b=$("#h-t"),w=b.querySelector(".w"),c=b.parentElement;if(!c.clientWidth)return;b.classList.remove("duas");
   const lado=[...c.children].slice(1).reduce((s,x)=>s+(x.offsetWidth?x.offsetWidth+12:0),0),seta=b.querySelector("svg").getBoundingClientRect().width?23:0,max=c.clientWidth-lado-seta;
@@ -1158,7 +1165,7 @@ function iniPinta(){if(!iSel)return;const n=tplNames(),us=S.units||[];if(!n.incl
 /* n = quantas etapas já foram respondidas */
 function anilha(n){const a=$("#anilha");a.style.setProperty("--passo",n);a.querySelectorAll(".f").forEach((x,i)=>x.classList.toggle("on",i<n))}
 /* o tamanho sai da maior das três listas, para não mudar de uma etapa para outra */
-function anilhaCabe(){if(!iSel)return;const A=$("#anilha"),alto=152+(parseFloat(getComputedStyle($("#alto")).paddingTop)||0),n=Math.max(tplNames().length,$("#fase").options.length,(S.units||[]).length),livre=$("#pe").getBoundingClientRect().top-alto,y=alto+Math.max(0,livre-64-n*filaDe(n,livre,112)),t=Math.max(190,Math.min(360,(y-4)/.75,(innerWidth-187)/.58));A.style.setProperty("--at",Math.round(t)+"px");A.style.setProperty("--ah",Math.ceil(Math.max(alto,t*.75))+"px")}
+function anilhaCabe(){if(!iSel)return;const A=$("#anilha"),alto=194+(parseFloat(getComputedStyle($("#alto")).paddingTop)||0),n=Math.max(tplNames().length,$("#fase").options.length,(S.units||[]).length),livre=$("#pe").getBoundingClientRect().top-alto,y=alto+Math.max(0,livre-64-n*filaDe(n,livre,112)),t=Math.max(190,Math.min(360,(y-4)/.75,(innerWidth-187)/.58));A.style.setProperty("--at",Math.round(t)+"px");A.style.setProperty("--ah",Math.ceil(Math.max(alto,t*.75))+"px")}
 /* ao abrir o treino, o último furo preenche enquanto ela some */
 function anilhaSai(){if(reduceM())return;const a=$("#anilha");a.classList.add("foi");a.getBoundingClientRect();anilha(3);const x=a.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease-in-out",fill:"forwards"});x.onfinish=x.oncancel=()=>{a.classList.remove("foi");x.onfinish=x.oncancel=null;x.cancel()}}
 /* etapa anterior da escolha; pula a que só tem uma opção. O voltar do aparelho faz o mesmo que o botão */
@@ -1172,7 +1179,7 @@ $("#i-ed").addEventListener("click",e=>{const u=$("#i-ops").firstElementChild.da
 /* ao fechar um editor, a lista mostra o que mudou */
 function opsVolta(){if($("#inicio").hidden)return false;if(iSel){if(iSel.t&&!tplNames().includes(iSel.t))iSel.t=null;if(iSel.u&&!(S.units||[]).includes(iSel.u))iSel.u=null;iniPinta()}else if(cTroca)opsPinta(cTroca,{t:U.tpl,f:$("#fase").value,u:U.unit});return true}
 /* um corpo por etapa, linhas iguais, sempre começando no mesmo ponto */
-function opsCabe(){opsMede();anilhaCabe()}
+function opsCabe(){opsMede();anilhaCabe();const I=$("#inicio");I.classList.toggle("rola",I.scrollHeight>parseFloat(I.style.minHeight)+1)}
 const filaDe=(n,livre,resto)=>Math.max(n>5?72:60,Math.min(84,Math.floor((livre-12-resto)/n)));
 function opsMede(){const L=$("#i-ops"),n=L.children.length;if(!n||!L.clientWidth)return;const k=L.firstElementChild.dataset.k,ed=$("#i-ed"),livre=$("#pe").getBoundingClientRect().top-$("#alto").offsetHeight,ws=[...L.querySelectorAll(".w")];
   $("#inicio").style.minHeight=livre+"px";const fila=filaDe(n,livre,iSel?112:ed.hidden?12:48);L.style.setProperty("--fila",fila+"px");
@@ -1191,7 +1198,7 @@ function passagem(b,muda){const antes=reduceM()?[]:["t","f","u"].filter(k=>k!==b
   document.body.append(velho);const an=velho.animate([{opacity:1},{opacity:0}],{duration:100,easing:"linear",fill:"forwards"});an.onfinish=an.oncancel=()=>velho.remove();
   const a=$("#h-"+k+" .w"),pa=a.getBoundingClientRect(),f1=parseFloat(getComputedStyle(a).fontSize);
   if(pa.width)a.animate([{transform:`translate(${de.left-pa.left}px,${de.top-pa.top}px) scale(${Math.min(f0/f1,(innerWidth-de.left-12)/pa.width)})`},{transform:"none"}],{duration:330,easing:CV});
-  for(const [x,d] of antes){const n=x.getBoundingClientRect(),dx=d.left-n.left,dy=d.top-n.top;if(n.width&&d.width&&(dx||dy))x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:330,easing:CV})}
+  for(const [x,d] of antes){const n=x.getBoundingClientRect(),dx=d.left-n.left,dy=d.top-n.top;const e=n.width?d.width/n.width:1;if(n.width&&d.width&&(dx||dy))x.animate([{transformOrigin:"0 0",transform:`translate(${dx}px,${dy}px) scale(${e})`},{transformOrigin:"0 0",transform:"none"}],{duration:330,easing:CV})}
   const novos=$("#inicio").hidden?[$("#palco"),$("#list")]:[...L.children];
   novos.forEach((x,i)=>x.animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:200,delay:$("#inicio").hidden?130:Math.min(140,60+i*22),easing:CV,fill:"backwards"}))}
 function iniAbre(){const {t,f,u}=iSel;viraDia();poeFase(f);if(u&&u!==U.unit){U.unit=S.unit=u;save();renderGym()}
