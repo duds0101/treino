@@ -533,7 +533,7 @@ body.edita #salvo,body.edita #tpls,body.edita #edtpl,body.edita #edex,body.edita
 #h-t.falta svg,body.edita #h-t svg,body.inicio #h-t svg{display:none}
 /* escolhendo */
 body:is(.inicio,.troca) #v-treino{padding-bottom:0}
-body:is(.inicio,.troca) #v-treino>:not(#inicio):not(.alto):not(.vh),body:is(.inicio,.troca) #palco,body:is(.inicio,.troca) .comandos,body:is(.inicio,.troca) #finish,body:is(.inicio,.troca) #qual{display:none!important}
+body:is(.inicio,.troca) #v-treino>:not(#inicio):not(#picker):not(.alto):not(.vh),body:is(.inicio,.troca) #palco,body:is(.inicio,.troca) .comandos,body:is(.inicio,.troca) #finish,body:is(.inicio,.troca) #qual{display:none!important}
 body:is(.troca,.temvolta) #t-volta{display:block}
 body:is(.inicio,.troca)[data-tab=treino] #toast{bottom:calc(var(--abas) + var(--base) + 14px)}
 #inicio{position:relative}
@@ -628,6 +628,8 @@ body.inicio #anilha,#anilha.foi{display:block}
 body.inicio .cab2{flex-direction:column;align-items:flex-start;gap:0;height:auto}
 body.inicio #h-u{max-width:calc(100% - 40px)}
 body:is(.inicio,.troca) #v-treino{padding-bottom:calc(var(--abas) + var(--base))}
+body:is(.inicio,.troca) #i-ed{position:sticky;bottom:calc(var(--abas) + var(--base));z-index:1;align-self:stretch;text-align:left;background:var(--papel)}
+body:is(.inicio,.troca) #i-ed::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:32px;background:linear-gradient(to top,var(--papel),transparent);pointer-events:none}
 body.inicio #i-ops{margin-top:auto}body.inicio #inicio:not(:has(#i-ed:not([hidden]))) #i-ops{margin-bottom:52px}
 </style>
 </head>
@@ -1155,14 +1157,14 @@ function iniPinta(){if(!iSel)return;const n=tplNames(),us=S.units||[];if(!n.incl
   voltaPinta();cabPinta();opsPinta(iniPasso(),iSel);anilha("tfu".indexOf(iniPasso()))}
 /* n = quantas etapas já foram respondidas */
 function anilha(n){const a=$("#anilha");a.style.setProperty("--passo",n);a.querySelectorAll(".f").forEach((x,i)=>x.classList.toggle("on",i<n))}
-/* o tamanho acompanha o espaço que sobra acima da lista */
-function anilhaCabe(){if(!iSel)return;const A=$("#anilha"),h=$("#alto").offsetHeight,y=scrollY+$("#i-ops").getBoundingClientRect().top,rola=$("#inicio").scrollHeight>parseFloat($("#inicio").style.minHeight)+1,t=Math.max(190,Math.min(360,(y-16)/.75,(innerWidth-187)/.58));A.style.setProperty("--at",Math.round(t)+"px");A.style.setProperty("--ah",(rola?h:Math.max(h,Math.round(y)))+"px")}
+/* o tamanho sai da maior das três listas, para não mudar de uma etapa para outra */
+function anilhaCabe(){if(!iSel)return;const A=$("#anilha"),alto=152+(parseFloat(getComputedStyle($("#alto")).paddingTop)||0),n=Math.max(tplNames().length,$("#fase").options.length,(S.units||[]).length),livre=$("#pe").getBoundingClientRect().top-alto,y=alto+Math.max(0,livre-64-n*filaDe(n,livre,112)),t=Math.max(190,Math.min(360,(y-4)/.75,(innerWidth-187)/.58));A.style.setProperty("--at",Math.round(t)+"px");A.style.setProperty("--ah",Math.ceil(Math.max(alto,t*.75))+"px")}
 /* ao abrir o treino, o último furo preenche enquanto ela some */
 function anilhaSai(){if(reduceM())return;const a=$("#anilha");a.classList.add("foi");a.getBoundingClientRect();anilha(3);const x=a.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease-in-out",fill:"forwards"});x.onfinish=x.oncancel=()=>{a.classList.remove("foi");x.onfinish=x.oncancel=null;x.cancel()}}
 /* etapa anterior da escolha; pula a que só tem uma opção. O voltar do aparelho faz o mesmo que o botão */
 function iniAntes(){if(!iSel)return"";const n={t:tplNames().length,f:2},o=["t","f","u"];for(let i=o.indexOf(iniPasso())-1;i>=0;i--)if(n[o[i]]>1)return o[i];return""}
 function voltaPinta(){const a=iniAntes();document.body.classList.toggle("temvolta",!!a);if(iSel)$("#t-marca").hidden=!a||document.body.dataset.tab!=="treino"}
-function volta(){if(!iSel){trocaFecha();return}const a=iniAntes();if(!a)return;iPasso=a;iniPinta();window.scrollTo(0,0);if(!reduceM())[...$("#i-ops").children].forEach((x,i)=>x.animate([{opacity:0,transform:"translateY(-18px)"},{opacity:1,transform:"none"}],{duration:200,delay:i*20,easing:CV,fill:"backwards"}));$("#i-q").focus({preventScroll:true})}
+function volta(){if(!iSel){trocaFecha();return}const a=iniAntes();if(!a)return;iSel[a]=null;iPasso=a;iniPinta();window.scrollTo(0,0);if(!reduceM())[...$("#i-ops").children].forEach((x,i)=>x.animate([{opacity:0,transform:"translateY(-18px)"},{opacity:1,transform:"none"}],{duration:200,delay:i*20,easing:CV,fill:"backwards"}));$("#i-q").focus({preventScroll:true})}
 document.querySelector("nav").addEventListener("click",()=>setTimeout(voltaPinta));
 function opsPinta(k,v){const op=k==="t"?tplNames():k==="f"?[...$("#fase").options].map(o=>o.text):(S.units||[]);$("#i-q").textContent=PERG[k];
   $("#i-ops").innerHTML=op.map(x=>{return `<button type="button" class="io" data-k="${k}" data-v="${esc(x)}"${k==="f"?` data-f="${esc(x)}"`:""} aria-pressed="${v[k]===x}"><span class="w">${esc(x)}</span></button>`}).join("");const e=$("#i-ed");e.hidden=!!ED||k==="f";e.textContent=k==="t"?"Editar treinos":"Editar unidades";opsCabe()}
@@ -1171,8 +1173,9 @@ $("#i-ed").addEventListener("click",e=>{const u=$("#i-ops").firstElementChild.da
 function opsVolta(){if($("#inicio").hidden)return false;if(iSel){if(iSel.t&&!tplNames().includes(iSel.t))iSel.t=null;if(iSel.u&&!(S.units||[]).includes(iSel.u))iSel.u=null;iniPinta()}else if(cTroca)opsPinta(cTroca,{t:U.tpl,f:$("#fase").value,u:U.unit});return true}
 /* um corpo por etapa, linhas iguais, sempre começando no mesmo ponto */
 function opsCabe(){opsMede();anilhaCabe()}
+const filaDe=(n,livre,resto)=>Math.max(n>5?72:60,Math.min(84,Math.floor((livre-12-resto)/n)));
 function opsMede(){const L=$("#i-ops"),n=L.children.length;if(!n||!L.clientWidth)return;const k=L.firstElementChild.dataset.k,ed=$("#i-ed"),livre=$("#pe").getBoundingClientRect().top-$("#alto").offsetHeight,ws=[...L.querySelectorAll(".w")];
-  $("#inicio").style.minHeight=livre+"px";const fila=Math.max(60,Math.min(84,Math.floor((livre-12-(iSel?112:ed.hidden?12:48))/n)));L.style.setProperty("--fila",fila+"px");
+  $("#inicio").style.minHeight=livre+"px";const fila=filaDe(n,livre,iSel?112:ed.hidden?12:48);L.style.setProperty("--fila",fila+"px");
   const larg=w=>w.parentElement.clientWidth-(w.nextElementSibling?w.nextElementSibling.offsetWidth+14:0),max=Math.min(34,fila-14);
   L.style.setProperty("--pal","100px");ws.forEach(w=>w.style.whiteSpace="nowrap");let s=Math.floor(Math.min(...ws.map(w=>100*larg(w)/w.offsetWidth)));ws.forEach(w=>w.style.whiteSpace="");
   if(s>=max*.66){s=Math.min(s,max);do L.style.setProperty("--pal",s+"px");while(ws.some(w=>w.offsetHeight>s*1.5)&&--s>22);return}
@@ -1204,7 +1207,7 @@ $("#i-ops").addEventListener("click",e=>{const b=e.target.closest(".io");if(!b)r
   if(iSel)$("#i-q").focus({preventScroll:true})});
 $("#topo").addEventListener("click",e=>{const b=e.target.closest(".cb");if(!b)return;const k=b.dataset.k;
   if(k==="u"&&!(S.units||[]).length){openSheet("gymsheet",b);return}
-  if(iSel){if(!iSel[k]||k===iniPasso()&&!iPasso)return;iPasso=k;iniPinta();return}
+  if(iSel){if(!iSel[k]||k===iniPasso()&&!iPasso)return;iSel[k]=null;iPasso=k;iniPinta();return}
   if(cTroca===k)trocaFecha();else{Palco.fecha&&Palco.fecha();trocaAbre(k)}});
 $("#t-volta").addEventListener("click",volta);$("#t-marca").addEventListener("click",volta);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cTroca&&!shOpen)trocaFecha()});
