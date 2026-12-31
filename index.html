@@ -616,12 +616,26 @@ body:not(.edita) .card .q{grid-column:1/-1;grid-row:2;text-align:left;font-size:
 .io[aria-pressed=true] .w{text-decoration:none;color:var(--limao)!important}
 :root{--tit:36}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) #h-t:not(.falta) .w{background:var(--limao);color:var(--preto);border-radius:var(--canto);padding:0 9px}:root:not([data-theme=dark]) #h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}:root:not([data-theme=dark]){--tit:32}:root:not([data-theme=dark]) .io[aria-pressed=true] .w{text-decoration:none;background:var(--limao);color:var(--preto)!important;border-radius:var(--canto);padding:0 8px;margin-left:-8px}}:root[data-theme=light] #h-t:not(.falta) .w{background:var(--limao);color:var(--preto);border-radius:var(--canto);padding:0 9px}:root[data-theme=light] #h-t:not(.falta):not(.duas) .w{line-height:44px;margin-top:0}:root[data-theme=light]{--tit:32}:root[data-theme=light] .io[aria-pressed=true] .w{text-decoration:none;background:var(--limao);color:var(--preto)!important;border-radius:var(--canto);padding:0 8px;margin-left:-8px}
+/* anilha da escolha: três furos, um por etapa (treino, fase, unidade); gira e preenche a cada resposta */
+:root{--anilha:#BBB6A2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--anilha:#383E3B}}:root[data-theme=dark]{--anilha:#383E3B}
+#alto{isolation:isolate}
+#anilha{display:none;position:absolute;left:0;right:0;top:0;height:var(--ah,270px);overflow:hidden;pointer-events:none;z-index:-1}
+body.inicio #anilha,#anilha.foi{display:block}
+#anilha svg{position:absolute;width:var(--at,340px);height:var(--at,340px);right:calc(var(--at,340px)*-.42);top:calc(var(--at,340px)*-.25);transform:rotate(calc(100deg + var(--passo,0)*120deg))}
+#anilha svg *{stroke:none}#anilha .c{fill:var(--anilha)}#anilha .v{fill:var(--papel)}#anilha svg .r{fill:none;stroke:var(--papel);stroke-width:3}#anilha .v.on{fill:var(--limao)}
+@media (prefers-reduced-motion:no-preference){#anilha svg{transition:transform .45s var(--ease)}#anilha .v{transition:fill .2s}}
+body.inicio .cab2{flex-direction:column;align-items:flex-start;gap:0;height:auto}
+body.inicio #h-u{max-width:calc(100% - 40px)}
+body:is(.inicio,.troca) #v-treino{padding-bottom:calc(var(--abas) + var(--base))}
+body.inicio #i-ops{margin-top:auto}body.inicio #inicio:not(:has(#i-ed:not([hidden]))) #i-ops{margin-bottom:52px}
 </style>
 </head>
 <body data-tab="treino">
 <main>
 <section id="v-treino">
   <div class="alto" id="alto">
+    <div id="anilha" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle class="c" r="98"/><circle class="r" r="82"/><circle class="v" r="40"/><rect class="v f" x="-24" y="-72" width="48" height="19" rx="9.5"/><rect class="v f" x="-24" y="-72" width="48" height="19" rx="9.5" transform="rotate(240)"/><rect class="v f" x="-24" y="-72" width="48" height="19" rx="9.5" transform="rotate(120)"/><circle class="c" r="12"/></svg></div>
     <div class="edf" id="edf" hidden><span id="edq"></span><button type="button" id="edx">Cancelar</button></div>
     <div class="topo" id="topo">
       <div class="cab1"><button type="button" class="cb" id="h-t" data-k="t"><span class="w"></span><svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.2l4 4 4-4"/></svg></button><button type="button" id="finish" aria-label="Finalizar treino">Finalizar</button><button type="button" id="t-volta">Voltar</button></div>
@@ -1138,21 +1152,27 @@ function cabUni(){const u=$("#h-u"),uw=u.querySelector(".w");u.classList.remove(
 const iniPasso=()=>iPasso||(!iSel.t?"t":!iSel.f?"f":"u");
 function iniVer(){const on=!ED&&!iniOk(),era=document.body.classList.contains("inicio");cTroca=null;$("#t-marca").hidden=true;document.body.classList.remove("troca");document.body.classList.toggle("inicio",on);$("#inicio").hidden=!on;if(!on){iSel=null;iPasso=null;voltaPinta();cabPinta();return}if(!era||!iSel){iSel={t:null,f:null,u:null};iPasso=null;window.scrollTo(0,0)}iniPinta()}
 function iniPinta(){if(!iSel)return;const n=tplNames(),us=S.units||[];if(!n.includes(iSel.t))iSel.t=null;if(!us.includes(iSel.u))iSel.u=null;if(n.length===1)iSel.t=n[0];if(us.length===1)iSel.u=us[0];
-  voltaPinta();cabPinta();opsPinta(iniPasso(),iSel)}
+  voltaPinta();cabPinta();opsPinta(iniPasso(),iSel);anilha("tfu".indexOf(iniPasso()))}
+/* n = quantas etapas já foram respondidas */
+function anilha(n){const a=$("#anilha");a.style.setProperty("--passo",n);a.querySelectorAll(".f").forEach((x,i)=>x.classList.toggle("on",i<n))}
+/* o tamanho acompanha o espaço que sobra acima da lista */
+function anilhaCabe(){if(!iSel)return;const A=$("#anilha"),h=$("#alto").offsetHeight,y=scrollY+$("#i-ops").getBoundingClientRect().top,rola=$("#inicio").scrollHeight>parseFloat($("#inicio").style.minHeight)+1,t=Math.max(190,Math.min(360,(y-16)/.75,(innerWidth-187)/.58));A.style.setProperty("--at",Math.round(t)+"px");A.style.setProperty("--ah",(rola?h:Math.max(h,Math.round(y)))+"px")}
+/* ao abrir o treino, o último furo preenche enquanto ela some */
+function anilhaSai(){if(reduceM())return;const a=$("#anilha");a.classList.add("foi");a.getBoundingClientRect();anilha(3);const x=a.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease-in-out",fill:"forwards"});x.onfinish=x.oncancel=()=>{a.classList.remove("foi");x.onfinish=x.oncancel=null;x.cancel()}}
 /* etapa anterior da escolha; pula a que só tem uma opção. O voltar do aparelho faz o mesmo que o botão */
 function iniAntes(){if(!iSel)return"";const n={t:tplNames().length,f:2},o=["t","f","u"];for(let i=o.indexOf(iniPasso())-1;i>=0;i--)if(n[o[i]]>1)return o[i];return""}
 function voltaPinta(){const a=iniAntes();document.body.classList.toggle("temvolta",!!a);if(iSel)$("#t-marca").hidden=!a||document.body.dataset.tab!=="treino"}
 function volta(){if(!iSel){trocaFecha();return}const a=iniAntes();if(!a)return;iPasso=a;iniPinta();window.scrollTo(0,0);if(!reduceM())[...$("#i-ops").children].forEach((x,i)=>x.animate([{opacity:0,transform:"translateY(-18px)"},{opacity:1,transform:"none"}],{duration:200,delay:i*20,easing:CV,fill:"backwards"}));$("#i-q").focus({preventScroll:true})}
 document.querySelector("nav").addEventListener("click",()=>setTimeout(voltaPinta));
-const haDias=t=>{const d=S.log.reduce((m,e)=>e.tpl===t&&e.date>m&&e.date<=today()?e.date:m,"");if(!d)return"";const n=Math.round((new Date(today()+"T12:00:00")-new Date(d+"T12:00:00"))/864e5);return n===0?"hoje":n===1?"ontem":n<100?"há "+n+" dias":""};
 function opsPinta(k,v){const op=k==="t"?tplNames():k==="f"?[...$("#fase").options].map(o=>o.text):(S.units||[]);$("#i-q").textContent=PERG[k];
-  $("#i-ops").innerHTML=op.map(x=>{const s=k==="t"?haDias(x):"";return `<button type="button" class="io" data-k="${k}" data-v="${esc(x)}"${k==="f"?` data-f="${esc(x)}"`:""} aria-pressed="${v[k]===x}"><span class="w">${esc(x)}</span>${s?`<small>${s}</small>`:""}</button>`}).join("");const e=$("#i-ed");e.hidden=!!ED||k==="f";e.textContent=k==="t"?"Editar treinos":"Editar unidades";opsCabe()}
+  $("#i-ops").innerHTML=op.map(x=>{return `<button type="button" class="io" data-k="${k}" data-v="${esc(x)}"${k==="f"?` data-f="${esc(x)}"`:""} aria-pressed="${v[k]===x}"><span class="w">${esc(x)}</span></button>`}).join("");const e=$("#i-ed");e.hidden=!!ED||k==="f";e.textContent=k==="t"?"Editar treinos":"Editar unidades";opsCabe()}
 $("#i-ed").addEventListener("click",e=>{const u=$("#i-ops").firstElementChild.dataset.k==="u";openSheet(u?"gymsheet":"tplsheet",e.currentTarget)});
 /* ao fechar um editor, a lista mostra o que mudou */
 function opsVolta(){if($("#inicio").hidden)return false;if(iSel){if(iSel.t&&!tplNames().includes(iSel.t))iSel.t=null;if(iSel.u&&!(S.units||[]).includes(iSel.u))iSel.u=null;iniPinta()}else if(cTroca)opsPinta(cTroca,{t:U.tpl,f:$("#fase").value,u:U.unit});return true}
 /* um corpo por etapa, linhas iguais, sempre começando no mesmo ponto */
-function opsCabe(){const L=$("#i-ops"),n=L.children.length;if(!n||!L.clientWidth)return;const k=L.firstElementChild.dataset.k,ed=$("#i-ed"),livre=$("#pe").getBoundingClientRect().top-$("#alto").offsetHeight,ws=[...L.querySelectorAll(".w")];
-  $("#inicio").style.minHeight=livre+"px";const fila=Math.max(60,Math.min(84,Math.floor((livre-12-(ed.hidden?12:48))/n)));L.style.setProperty("--fila",fila+"px");
+function opsCabe(){opsMede();anilhaCabe()}
+function opsMede(){const L=$("#i-ops"),n=L.children.length;if(!n||!L.clientWidth)return;const k=L.firstElementChild.dataset.k,ed=$("#i-ed"),livre=$("#pe").getBoundingClientRect().top-$("#alto").offsetHeight,ws=[...L.querySelectorAll(".w")];
+  $("#inicio").style.minHeight=livre+"px";const fila=Math.max(60,Math.min(84,Math.floor((livre-12-(iSel?112:ed.hidden?12:48))/n)));L.style.setProperty("--fila",fila+"px");
   const larg=w=>w.parentElement.clientWidth-(w.nextElementSibling?w.nextElementSibling.offsetWidth+14:0),max=Math.min(34,fila-14);
   L.style.setProperty("--pal","100px");ws.forEach(w=>w.style.whiteSpace="nowrap");let s=Math.floor(Math.min(...ws.map(w=>100*larg(w)/w.offsetWidth)));ws.forEach(w=>w.style.whiteSpace="");
   if(s>=max*.66){s=Math.min(s,max);do L.style.setProperty("--pal",s+"px");while(ws.some(w=>w.offsetHeight>s*1.5)&&--s>22);return}
@@ -1162,12 +1182,13 @@ function parte(w){const t=w.firstChild,r=document.createRange();let i=0;for(cons
 const iniFalta=()=>!iSel.t?"o treino":!iSel.f?"a fase":(S.units||[]).length&&!iSel.u?"a unidade":"";
 const CV="cubic-bezier(.2,.75,.2,1)";
 /* a passagem: a palavra tocada voa para o cabeçalho, as outras somem, o que vem depois sobe */
-function passagem(b,muda){const w=b.querySelector(".w"),de=w.getBoundingClientRect(),f0=parseFloat(getComputedStyle(w).fontSize),k=b.dataset.k,calmo=reduceM(),L=$("#i-ops"),velho=calmo?null:L.cloneNode(true);
+function passagem(b,muda){const antes=reduceM()?[]:["t","f","u"].filter(k=>k!==b.dataset.k).map(k=>[$("#h-"+k),$("#h-"+k).getBoundingClientRect()]);const w=b.querySelector(".w"),de=w.getBoundingClientRect(),f0=parseFloat(getComputedStyle(w).fontSize),k=b.dataset.k,calmo=reduceM(),L=$("#i-ops"),velho=calmo?null:L.cloneNode(true);
   if(velho){const r=L.getBoundingClientRect();velho.id="";velho.classList.add("sai");velho.setAttribute("aria-hidden","true");velho.style.cssText=L.style.cssText+`;left:${r.left}px;top:${r.top}px;width:${r.width}px`;const i=[...L.children].indexOf(b);velho.children[i].style.visibility="hidden"}
   muda();if(calmo)return;
   document.body.append(velho);const an=velho.animate([{opacity:1},{opacity:0}],{duration:100,easing:"linear",fill:"forwards"});an.onfinish=an.oncancel=()=>velho.remove();
   const a=$("#h-"+k+" .w"),pa=a.getBoundingClientRect(),f1=parseFloat(getComputedStyle(a).fontSize);
   if(pa.width)a.animate([{transform:`translate(${de.left-pa.left}px,${de.top-pa.top}px) scale(${Math.min(f0/f1,(innerWidth-de.left-12)/pa.width)})`},{transform:"none"}],{duration:330,easing:CV});
+  for(const [x,d] of antes){const n=x.getBoundingClientRect(),dx=d.left-n.left,dy=d.top-n.top;if(n.width&&d.width&&(dx||dy))x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:330,easing:CV})}
   const novos=$("#inicio").hidden?[$("#palco"),$("#list")]:[...L.children];
   novos.forEach((x,i)=>x.animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:200,delay:$("#inicio").hidden?130:Math.min(140,60+i*22),easing:CV,fill:"backwards"}))}
 function iniAbre(){const {t,f,u}=iSel;viraDia();poeFase(f);if(u&&u!==U.unit){U.unit=S.unit=u;save();renderGym()}
@@ -1179,7 +1200,7 @@ function trocaFecha(){cTroca=null;document.body.classList.remove("troca");$("#in
 function trocaPoe(k,v){if(k==="t"){const c=[...$("#tpls").children].find(x=>x.dataset.t===v);if(c)c.click()}else if(k==="f")poeFase(v);else if(v!==U.unit){if(ED)ED.uMud=true;U.unit=S.unit=v;save();renderGym();renderList()}trocaFecha()}
 $("#i-ops").addEventListener("click",e=>{const b=e.target.closest(".io");if(!b)return;const {k,v}=b.dataset;
   if(!iSel){passagem(b,()=>trocaPoe(k,v));$("#h-"+k).focus({preventScroll:true});return}
-  passagem(b,()=>{iSel[k]=v;iPasso=null;if(iniFalta())iniPinta();else iniAbre()});
+  passagem(b,()=>{iSel[k]=v;iPasso=null;if(iniFalta())iniPinta();else{anilhaSai();iniAbre()}});
   if(iSel)$("#i-q").focus({preventScroll:true})});
 $("#topo").addEventListener("click",e=>{const b=e.target.closest(".cb");if(!b)return;const k=b.dataset.k;
   if(k==="u"&&!(S.units||[]).length){openSheet("gymsheet",b);return}
