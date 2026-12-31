@@ -596,7 +596,7 @@ body:not(.edita) .card .q{grid-column:1/-1;grid-row:2;text-align:left;font-size:
 #imp{display:none}#askyes:not(.dng){background:var(--limao);color:var(--preto)}
 /* cancelar o treino: discreto, no fim da lista */
 #t-sai{display:block;margin:12px auto 0;height:48px;padding:0 20px;border:0;background:none;color:var(--segunda);font-family:var(--ff);font-weight:700;font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#t-sai:active{color:var(--tinta)}
+#t-sai:active{color:var(--tinta)}body.edita #t-sai{display:none}
 /* acabamento: título em pergunta, blocos na segunda linha, lista ancorada */
 .cab2{gap:6px}#h-t{z-index:2}
 #h-t.falta .w{font-size:26px;line-height:44px}
@@ -1366,11 +1366,11 @@ function edAbre(d,t,nome){if(ED)edSai();const es=S.log.filter(e=>e.date===d&&(e.
   U.date=d;$("#date").value=dbr(d);U.tpl=t;U.list=l;save();edPinta();renderGym();renderTpls();renderList();
   document.querySelector("nav [data-tab=treino]").click();window.scrollTo(0,0)}
 function edSai(){if(!ED)return;const v=ED.volta;ED=null;edVolta();syncTpl();$("#fase").value=S.fase;U.unit=S.unit||"";U.date=today();diaVisto=today();$("#date").value=dbr(U.date);U.tpl=TPL[v]?v:tplNames()[0];U.list=ordered(U.tpl,TPL[U.tpl]);save();edPinta();renderGym();renderTpls();renderList()}
-function edPinta(){iniVer();document.body.classList.toggle("edita",!!ED);$("#edf").hidden=!ED;if(ED)$("#edq").textContent="Editando "+ED.nome+", "+dbr(ED.d);$("#finish").textContent=ED?"Salvar":"Finalizar";$("#finish").setAttribute("aria-label",ED?"Salvar alterações":"Finalizar treino");$("#yes").textContent=ED?"Salvar alterações":"Sim, finalizar";$("#t-sai").textContent=ED?"Cancelar edição":"Cancelar treino";$("#cnota").textContent=ED?"Desmarque o que você não fez nesse dia.":"Desmarque o que você não fez hoje."}
+function edPinta(){iniVer();document.body.classList.toggle("edita",!!ED);$("#edf").hidden=!ED;if(ED)$("#edq").textContent="Editando "+ED.nome+", "+dbr(ED.d);$("#finish").textContent=ED?"Salvar":"Finalizar";$("#finish").setAttribute("aria-label",ED?"Salvar alterações":"Finalizar treino");$("#yes").textContent=ED?"Salvar alterações":"Sim, finalizar";$("#cnota").textContent=ED?"Desmarque o que você não fez nesse dia.":"Desmarque o que você não fez hoje."}
 function edSalva(){const {d,t,nome}=ED;S.log.filter(e=>e.date===d&&(e.tpl||"")===t&&!U.list.includes(e.ex)).forEach(dropEntry);S.log=S.log.filter(e=>!(e.date===d&&(e.tpl||"")===t&&!U.list.includes(e.ex)));
   S.fin=S.fin||{};const n=S.log.filter(e=>e.date===d&&(e.tpl||"")===t).length;if(n)S.fin[d]={tpl:(S.fin[d]&&S.fin[d].tpl)||t,n};
   edSai();renderHist();document.querySelector("nav [data-tab=hist]").click();const c=[...document.querySelectorAll("#hist .dayc")].find(x=>x.dataset.k===d+"|"+t);if(c){if(!c.classList.contains("dopen"))c.querySelector(".dh").click();c.scrollIntoView({block:"center"})}toast(nome+" de "+dbr(d)+" atualizado")}
-$("#t-sai").addEventListener("click",()=>{if(ED){edCancela();return}const k=dk(),d=S.draft&&S.draft[k],sai=()=>{if(S.draft)delete S.draft[k];feitosLimpa(k);if(U.date!==today()){U.date=today();$("#date").value=dbr(U.date)}save();renderList();iniLimpa();window.scrollTo(0,0)};
+$("#t-sai").addEventListener("click",()=>{if(ED)return;const k=dk(),d=S.draft&&S.draft[k],sai=()=>{if(S.draft)delete S.draft[k];feitosLimpa(k);if(U.date!==today()){U.date=today();$("#date").value=dbr(U.date)}save();renderList();iniLimpa();window.scrollTo(0,0)};
   askConfirm("Cancelar este treino?",d&&Object.keys(d).length?"Os dados preenchidos em "+U.tpl+" serão descartados.":"O treino não será registrado.","Cancelar treino",sai)});
 function edCancela(){const mex=S.draft&&S.draft[dk()]&&Object.keys(S.draft[dk()]).length||ED&&(ED.fMud||ED.uMud);
   askConfirm("Cancelar a edição?",mex?"As alterações serão descartadas.":"O treino continua como estava.","Cancelar edição",()=>{edSai();document.querySelector("nav [data-tab=hist]").click()})}
